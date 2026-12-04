@@ -302,8 +302,8 @@ namespace QuanLyHocPhiSV.Reports
                 margin.Height - outerPad * 2);
 
             Color mauKhungNgoai = Color.FromArgb(153, 180, 209);
-            Color mauNenHeaderBang = Color.FromArgb(232, 240, 250);
-            Color mauNenBangChu = Color.FromArgb(215, 228, 242);
+            Color mauNenHeaderBang = Color.FromArgb(205, 232, 240, 250);
+            Color mauNenBangChu = Color.FromArgb(205, 215, 228, 242);
             Color mauChuChinh = Color.FromArgb(20, 35, 65);
 
             // Khung viền ngoài giống phong cách FormHoaDon
@@ -313,6 +313,13 @@ namespace QuanLyHocPhiSV.Reports
                 g.DrawRectangle(penKhungNgoai, margin);
                 g.DrawRectangle(penKhungTrong, inner.Left - 6, inner.Top - 6, inner.Width + 12, inner.Height + 12);
             }
+
+            // Logo mờ làm nền (watermark) đằng sau nội dung hóa đơn
+            LogoTruongHelper.VeWatermarkLenGraphics(
+                g,
+                new RectangleF(inner.Left, inner.Top + 80f, inner.Width, inner.Height - 100f),
+                0.56f,
+                0.10f);
 
             using (Font fTenTruong = new Font("Times New Roman", 11.5f, FontStyle.Bold))
             using (Font fDonViInfo = new Font("Times New Roman", 9.5f, FontStyle.Regular))
@@ -346,12 +353,24 @@ namespace QuanLyHocPhiSV.Reports
                 if (_currentRowIndex == 0)
                 {
                     float metaBoxWidth = 195f;
+                    float textLeft = left;
                     float donViWidth = width - metaBoxWidth - 10f;
 
-                    g.DrawString(TenDonVi, fTenTruong, brDarkBlue, new RectangleF(left, y, donViWidth, 22));
-                    g.DrawString(DiaChiDonVi, fDonViInfo, brBlack, new RectangleF(left, y + 22, donViWidth, 18));
-                    g.DrawString(DienThoaiDonVi, fDonViInfo, brBlack, new RectangleF(left, y + 40, donViWidth, 18));
-                    g.DrawString(WebsiteDonVi, fDonViInfo, brBlack, new RectangleF(left, y + 58, donViWidth, 18));
+                    using (Bitmap logo = LogoTruongHelper.TaoBitmapLogoGoc())
+                    {
+                        if (logo != null)
+                        {
+                            float logoSize = 68f;
+                            g.DrawImage(logo, new RectangleF(left, y + 3f, logoSize, logoSize));
+                            textLeft = left + logoSize + 10f;
+                            donViWidth = width - metaBoxWidth - 10f - (logoSize + 10f);
+                        }
+                    }
+
+                    g.DrawString(TenDonVi, fTenTruong, brDarkBlue, new RectangleF(textLeft, y, donViWidth, 22));
+                    g.DrawString(DiaChiDonVi, fDonViInfo, brBlack, new RectangleF(textLeft, y + 22, donViWidth, 18));
+                    g.DrawString(DienThoaiDonVi, fDonViInfo, brBlack, new RectangleF(textLeft, y + 40, donViWidth, 18));
+                    g.DrawString(WebsiteDonVi, fDonViInfo, brBlack, new RectangleF(textLeft, y + 58, donViWidth, 18));
 
                     // Hộp mã hóa đơn & ngày lập bên phải
                     RectangleF metaRect = new RectangleF(left + width - metaBoxWidth, y, metaBoxWidth, 72);

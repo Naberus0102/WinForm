@@ -1,6 +1,7 @@
 using System;
 using System.Data;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
@@ -97,21 +98,50 @@ namespace QuanLyHocPhiSV.Reports
             OoxmlDocxBuilder doc = new OoxmlDocxBuilder(true, 640); // A4 Ngang
             int totalW = doc.ContentWidthTwips; // 16838 - 1280 = 15558 twips
 
-            // 1. Đầu trang: Đơn vị bên trái + Quốc hiệu tiêu ngữ bên phải
-            int leftW = (int)(totalW * 0.54);
-            int rightW = totalW - leftW;
-            DocxTable headerTbl = doc.AddTable(new[] { leftW, rightW }, false);
+            // Ảnh nền mờ (watermark) căn giữa đằng sau nội dung báo cáo Word (A4 ngang)
+            using (Bitmap watermarkBmp = LogoTruongHelper.TaoBitmapWatermark(700, 0.10f))
+            {
+                if (watermarkBmp != null)
+                {
+                    doc.SetBackgroundWatermark(watermarkBmp, 3.7, 3.7);
+                }
+            }
+
+            // 1. Đầu trang: Logo góc trái + Đơn vị + Quốc hiệu tiêu ngữ bên phải
+            DocxInlineImage logoImg = null;
+            using (Bitmap logoSmall = LogoTruongHelper.TaoBitmapLogoThuNho(240))
+            {
+                if (logoSmall != null)
+                {
+                    logoImg = doc.RegisterPngImage(logoSmall, 0.66, 0.66, "LogoTruong");
+                }
+            }
+
+            int rightW = (int)(totalW * 0.42);
+            int logoW = logoImg != null ? 1080 : 0;
+            int leftW = totalW - logoW - rightW;
+            DocxTable headerTbl = logoImg != null
+                ? doc.AddTable(new[] { logoW, leftW, rightW }, false)
+                : doc.AddTable(new[] { leftW, rightW }, false);
             headerTbl.CellPaddingTopBottom = 30;
-            headerTbl.CellPaddingLeftRight = 60;
+            headerTbl.CellPaddingLeftRight = 50;
 
             DocxRow hRow = new DocxRow();
-            DocxCell cLeft = new DocxCell(leftW, null, "top");
+            if (logoImg != null)
+            {
+                DocxCell cLogo = new DocxCell(logoW, null, "center");
+                DocxParagraph pLogo = cLogo.AddParagraph("center", 0, 0);
+                pLogo.Image = logoImg;
+                hRow.Cells.Add(cLogo);
+            }
+
+            DocxCell cLeft = new DocxCell(leftW, null, "center");
             cLeft.AddParagraph("left", 0, 20).AddRun(ThongKePrinter.TenDonVi, 11, true, false, "142341");
             cLeft.AddParagraph("left", 0, 15).AddRun(ThongKePrinter.DiaChiDonVi, 9.5);
             cLeft.AddParagraph("left", 0, 0).AddRun(ThongKePrinter.LienHeDonVi, 9.5);
             hRow.Cells.Add(cLeft);
 
-            DocxCell cRight = new DocxCell(rightW, null, "top");
+            DocxCell cRight = new DocxCell(rightW, null, "center");
             cRight.AddParagraph("center", 0, 15).AddRun("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", 10.5, true);
             cRight.AddParagraph("center", 0, 25).AddRun("Độc lập - Tự do - Hạnh phúc", 10, true, false, "000000", true);
             cRight.AddParagraph("center", 0, 0).AddRun(
@@ -126,35 +156,10 @@ namespace QuanLyHocPhiSV.Reports
             // 2. Tên báo cáo & thời gian lập
             doc.AddParagraph("center", 60, 25).AddRun(baoCao.TenBaoCao, 14.5, true, false, "142341");
             doc.AddParagraph("center", 0, 100).AddRun(
-                string.Format("Thời gian lập báo cáo: {0:dd/MM/yyyy HH:mm}  |  Khoảng thời gian thống kê: {1}",
-                    baoCao.ThoiGianLap,
-                    baoCao.MoTaBoLoc.KhoangThoiGian),
+                string.Format("Thời gian lập báo cáo: {0:dd/MM/yyyy HH:mm}", baoCao.ThoiGianLap),
                 9.5, false, true, "333333");
 
-            // 3. Khối phạm vi & điều kiện lọc (2 hàng x 3 cột)
-            int fCol1 = totalW / 3;
-            int fCol2 = totalW / 3;
-            int fCol3 = totalW - fCol1 - fCol2;
-            DocxTable filterTbl = doc.AddTable(new[] { fCol1, fCol2, fCol3 }, true, "B5C0D0", 4);
-            filterTbl.CellPaddingTopBottom = 45;
-            filterTbl.CellPaddingLeftRight = 80;
-
-            DocxRow fRow1 = new DocxRow();
-            fRow1.Cells.Add(TaoCellFilter(fCol1, "Khoa/Viện: ", baoCao.MoTaBoLoc.TenKhoa));
-            fRow1.Cells.Add(TaoCellFilter(fCol2, "Ngành: ", baoCao.MoTaBoLoc.TenNganh));
-            fRow1.Cells.Add(TaoCellFilter(fCol3, "Chuyên ngành: ", baoCao.MoTaBoLoc.TenChuyenNganh));
-            filterTbl.Rows.Add(fRow1);
-
-            DocxRow fRow2 = new DocxRow();
-            fRow2.Cells.Add(TaoCellFilter(fCol1, "Năm học / Học kỳ: ",
-                string.Format("{0} - {1}", baoCao.MoTaBoLoc.NamHoc, baoCao.MoTaBoLoc.TenHocKy)));
-            fRow2.Cells.Add(TaoCellFilter(fCol2, "Trạng thái TT: ", baoCao.MoTaBoLoc.TrangThai));
-            fRow2.Cells.Add(TaoCellFilter(fCol3, "Phương thức TT: ", baoCao.MoTaBoLoc.PhuongThuc));
-            filterTbl.Rows.Add(fRow2);
-
-            doc.AddParagraph("left", 40, 40);
-
-            // 4. Khối 6 chỉ số tổng quan KPI
+            // 3. Khối 6 chỉ số tổng quan KPI
             int[] kpiWidths = ChiaCotDeu(totalW, 6);
             DocxTable kpiTbl = doc.AddTable(kpiWidths, true, "B5C0D0", 4);
             kpiTbl.CellPaddingTopBottom = 50;
@@ -211,7 +216,7 @@ namespace QuanLyHocPhiSV.Reports
             {
                 DocxRow emptyRow = new DocxRow();
                 DocxCell ec = new DocxCell(totalW, null, "center", baoCao.DanhSachCot.Count);
-                ec.AddParagraph("center", 40, 40).AddRun("Không có dữ liệu phù hợp với điều kiện lọc đã chọn.", 9.5, false, true, "555555");
+                ec.AddParagraph("center", 40, 40).AddRun("Chưa có dữ liệu thống kê.", 9.5, false, true, "555555");
                 emptyRow.Cells.Add(ec);
                 dataTbl.Rows.Add(emptyRow);
             }
@@ -327,15 +332,6 @@ namespace QuanLyHocPhiSV.Reports
                 9, false, true, "666666");
 
             doc.Save(filePath);
-        }
-
-        private static DocxCell TaoCellFilter(int width, string label, string value)
-        {
-            DocxCell cell = new DocxCell(width, "F5F8FD", "center");
-            DocxParagraph p = cell.AddParagraph("left", 10, 10);
-            p.AddRun(label, 9.5, true, false, "142341");
-            p.AddRun(string.IsNullOrWhiteSpace(value) ? "---" : value, 9.5);
-            return cell;
         }
 
         private static DocxCell TaoCellText(int width, string text, string align, bool bold, string bgHex, string colorHex)

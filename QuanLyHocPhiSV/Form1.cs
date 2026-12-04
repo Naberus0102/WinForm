@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
 using QLHocPhiSV;
@@ -12,17 +13,48 @@ namespace QuanLyHocPhiSV
 {
     public partial class Form1 : Form
     {
+        private const int EM_SETCUEBANNER = 0x1501;
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
+
         private QuanLyHocPhi _ql = new QuanLyHocPhi();
         private string _lastQueriedMaSV = "";
         private bool _choPhepThoat = true;
-        private bool _dangCapNhatBoLocTK = false;
+        private bool _dangKhoiTaoTabThongKe = false;
 
         public Form1()
         {
             InitializeComponent();
+            CauHinhPlaceholderTabSinhVien();
             cbbHocKy.SelectedIndex = 0;
             CauHinhBangTabBieuPhi();
             tabQuanLy.SelectedIndexChanged += tabQuanLy_SelectedIndexChanged;
+        }
+
+        private void DatPlaceholder(TextBox textBox, string placeholder)
+        {
+            if (textBox == null)
+            {
+                return;
+            }
+
+            Action apply = () =>
+            {
+                if (textBox.IsHandleCreated)
+                {
+                    SendMessage(textBox.Handle, EM_SETCUEBANNER, (IntPtr)1, placeholder);
+                }
+            };
+
+            textBox.HandleCreated += (s, e) => apply();
+            apply();
+        }
+
+        private void CauHinhPlaceholderTabSinhVien()
+        {
+            DatPlaceholder(txtMaSV, "Năm học + STT (VD: 202601)");
+       
         }
 
         private void CauHinhBangTabBieuPhi()
@@ -57,9 +89,9 @@ namespace QuanLyHocPhiSV
 
         private void tabQuanLy_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (tabQuanLy.SelectedTab == tabThongKe && !_dangCapNhatBoLocTK)
+            if (tabQuanLy.SelectedTab == tabThongKe && !_dangKhoiTaoTabThongKe)
             {
-                ThucHienThongKe(false);
+                ThucHienThongKe();
             }
         }
 
@@ -441,152 +473,24 @@ namespace QuanLyHocPhiSV
         {
             try
             {
-                _dangCapNhatBoLocTK = true;
-
-                NapDanhMucVaoCombo(cbbTKKhoa, "-- Tất cả khoa --", ThongKeRepository.LayDanhMucKhoa());
-                NapDanhMucVaoCombo(cbbTKNganh, "-- Tất cả ngành --", ThongKeRepository.LayDanhMucNganh(""));
-                NapDanhMucVaoCombo(cbbTKChuyenNganh, "-- Tất cả chuyên ngành --", ThongKeRepository.LayDanhMucChuyenNganh("", ""));
-
-                cbbTKNamHoc.Items.Clear();
-                cbbTKNamHoc.Items.Add("-- Tất cả năm học --");
-                foreach (string nam in ThongKeRepository.LayDanhSachNamHoc())
+                _dangKhoiTaoTabThongKe = true;
+                if (cbbCheDoXem.Items.Count > 0)
                 {
-                    cbbTKNamHoc.Items.Add(nam);
+                    cbbCheDoXem.SelectedIndex = 0;
                 }
-                cbbTKNamHoc.SelectedIndex = 0;
-
-                NapDanhMucVaoCombo(cbbTKHocKy, "-- Tất cả học kỳ --", ThongKeRepository.LayDanhMucHocKy(""));
-
-                cbbTKTrangThai.Items.Clear();
-                cbbTKTrangThai.Items.AddRange(new object[] { "Tất cả", "Đã thanh toán", "Chưa thanh toán" });
-                cbbTKTrangThai.SelectedIndex = 0;
-
-                cbbTKPhuongThuc.Items.Clear();
-                cbbTKPhuongThuc.Items.Add("Tất cả");
-                foreach (string pt in ThongKeRepository.LayDanhSachPhuongThuc())
-                {
-                    cbbTKPhuongThuc.Items.Add(pt);
-                }
-                cbbTKPhuongThuc.SelectedIndex = 0;
-
-                chkLocTheoNgay.Checked = false;
-                dtpTuNgay.Enabled = false;
-                dtpDenNgay.Enabled = false;
-
-                DateTime mocDauNamHoc = new DateTime(DateTime.Today.Year, 9, 1);
-                if (DateTime.Today < mocDauNamHoc)
-                {
-                    mocDauNamHoc = new DateTime(DateTime.Today.Year, 1, 1);
-                }
-                dtpTuNgay.Value = mocDauNamHoc;
-                dtpDenNgay.Value = DateTime.Today;
-
-                cbbCheDoXem.SelectedIndex = 0;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Lỗi khi khởi tạo bộ lọc thống kê.\n\nChi tiết: " + ex.Message,
-                    "Lỗi cơ sở dữ liệu",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
             }
             finally
             {
-                _dangCapNhatBoLocTK = false;
+                _dangKhoiTaoTabThongKe = false;
             }
 
-            ThucHienThongKe(false);
-        }
-
-        private void NapDanhMucVaoCombo(ComboBox cbb, string tenTatCa, List<DanhMucItem> items)
-        {
-            cbb.Items.Clear();
-            cbb.Items.Add(new DanhMucItem { Ma = "", Ten = tenTatCa });
-            foreach (DanhMucItem item in items)
-            {
-                cbb.Items.Add(item);
-            }
-            cbb.SelectedIndex = 0;
-        }
-
-        private string LayMaDanhMuc(ComboBox cbb)
-        {
-            DanhMucItem item = cbb.SelectedItem as DanhMucItem;
-            return item != null ? item.Ma : "";
-        }
-
-        private void cbbTKKhoa_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (_dangCapNhatBoLocTK) return;
-
-            try
-            {
-                _dangCapNhatBoLocTK = true;
-                string maKhoa = LayMaDanhMuc(cbbTKKhoa);
-                NapDanhMucVaoCombo(cbbTKNganh, "-- Tất cả ngành --", ThongKeRepository.LayDanhMucNganh(maKhoa));
-                NapDanhMucVaoCombo(cbbTKChuyenNganh, "-- Tất cả chuyên ngành --", ThongKeRepository.LayDanhMucChuyenNganh(maKhoa, ""));
-            }
-            finally
-            {
-                _dangCapNhatBoLocTK = false;
-            }
-        }
-
-        private void cbbTKNganh_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (_dangCapNhatBoLocTK) return;
-
-            try
-            {
-                _dangCapNhatBoLocTK = true;
-                string maKhoa = LayMaDanhMuc(cbbTKKhoa);
-                string maNganh = LayMaDanhMuc(cbbTKNganh);
-                NapDanhMucVaoCombo(cbbTKChuyenNganh, "-- Tất cả chuyên ngành --", ThongKeRepository.LayDanhMucChuyenNganh(maKhoa, maNganh));
-            }
-            finally
-            {
-                _dangCapNhatBoLocTK = false;
-            }
-        }
-
-        private void cbbTKNamHoc_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (_dangCapNhatBoLocTK) return;
-
-            try
-            {
-                _dangCapNhatBoLocTK = true;
-                string namHoc = cbbTKNamHoc.SelectedIndex > 0 ? cbbTKNamHoc.Text : "";
-                NapDanhMucVaoCombo(cbbTKHocKy, "-- Tất cả học kỳ --", ThongKeRepository.LayDanhMucHocKy(namHoc));
-            }
-            finally
-            {
-                _dangCapNhatBoLocTK = false;
-            }
-        }
-
-        private void chkLocTheoNgay_CheckedChanged(object sender, EventArgs e)
-        {
-            bool bat = chkLocTheoNgay.Checked;
-            dtpTuNgay.Enabled = bat;
-            dtpDenNgay.Enabled = bat;
-        }
-
-        private void btnLocThongKe_Click(object sender, EventArgs e)
-        {
-            ThucHienThongKe(true);
-        }
-
-        private void btnLamMoiTK_Click(object sender, EventArgs e)
-        {
-            KhoiTaoTabThongKe();
+            ThucHienThongKe();
         }
 
         private void cbbCheDoXem_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (_dangCapNhatBoLocTK) return;
-            ThucHienThongKe(false);
+            if (_dangKhoiTaoTabThongKe) return;
+            ThucHienThongKe();
         }
 
         private void dgvThongKe_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
@@ -624,102 +528,22 @@ namespace QuanLyHocPhiSV
             }
         }
 
-        private bool KiemTraBoLocNgayHopLe()
-        {
-            if (chkLocTheoNgay.Checked && dtpTuNgay.Value.Date > dtpDenNgay.Value.Date)
-            {
-                MessageBox.Show(
-                    "Ngày bắt đầu không được lớn hơn ngày kết thúc!",
-                    "Bộ lọc không hợp lệ",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                dtpTuNgay.Focus();
-                return false;
-            }
-
-            return true;
-        }
-
-        private static string LamSachNhanCombo(string text, string macDinh)
-        {
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                return macDinh;
-            }
-
-            string clean = text.Trim().Trim('-').Trim();
-            return string.IsNullOrEmpty(clean) ? macDinh : clean;
-        }
-
-        private MoTaBoLocBaoCao DocMoTaBoLocHienTai()
-        {
-            return new MoTaBoLocBaoCao
-            {
-                TenKhoa = LamSachNhanCombo(cbbTKKhoa.Text, "Tất cả khoa"),
-                TenNganh = LamSachNhanCombo(cbbTKNganh.Text, "Tất cả ngành"),
-                TenChuyenNganh = LamSachNhanCombo(cbbTKChuyenNganh.Text, "Tất cả chuyên ngành"),
-                NamHoc = LamSachNhanCombo(cbbTKNamHoc.Text, "Tất cả năm học"),
-                TenHocKy = LamSachNhanCombo(cbbTKHocKy.Text, "Tất cả học kỳ"),
-                TrangThai = LamSachNhanCombo(cbbTKTrangThai.Text, "Tất cả"),
-                PhuongThuc = LamSachNhanCombo(cbbTKPhuongThuc.Text, "Tất cả"),
-                KhoangThoiGian = chkLocTheoNgay.Checked
-                    ? string.Format("Từ {0:dd/MM/yyyy} đến {1:dd/MM/yyyy}", dtpTuNgay.Value.Date, dtpDenNgay.Value.Date)
-                    : "Tất cả thời gian"
-            };
-        }
-
         private void btnXemTruocBC_Click(object sender, EventArgs e)
         {
-            if (!KiemTraBoLocNgayHopLe())
-            {
-                return;
-            }
-
-            ThucHienThongKe(false);
+            ThucHienThongKe();
             int cheDo = cbbCheDoXem.SelectedIndex >= 0 ? cbbCheDoXem.SelectedIndex : 0;
 
-            using (FormBaoCaoThongKe f = new FormBaoCaoThongKe(DocBoLocHienTai(), DocMoTaBoLocHienTai(), cheDo))
+            using (FormBaoCaoThongKe f = new FormBaoCaoThongKe(new BoLocThongKe(), null, cheDo))
             {
                 f.ShowDialog(this);
             }
         }
 
-        private BoLocThongKe DocBoLocHienTai()
+        private void ThucHienThongKe()
         {
-            return new BoLocThongKe
-            {
-                MaKhoa = LayMaDanhMuc(cbbTKKhoa),
-                MaNganh = LayMaDanhMuc(cbbTKNganh),
-                MaChuyenNganh = LayMaDanhMuc(cbbTKChuyenNganh),
-                NamHoc = cbbTKNamHoc.SelectedIndex > 0 ? cbbTKNamHoc.Text : "",
-                MaHocKy = LayMaDanhMuc(cbbTKHocKy),
-                TrangThaiThanhToan = cbbTKTrangThai.SelectedIndex > 0 ? cbbTKTrangThai.Text : "",
-                PhuongThucThanhToan = cbbTKPhuongThuc.SelectedIndex > 0 ? cbbTKPhuongThuc.Text : "",
-                LocTheoNgay = chkLocTheoNgay.Checked,
-                TuNgay = dtpTuNgay.Value.Date,
-                DenNgay = dtpDenNgay.Value.Date
-            };
-        }
-
-        private void ThucHienThongKe(bool kiemTraHopLeNgay)
-        {
-            if (chkLocTheoNgay.Checked && dtpTuNgay.Value.Date > dtpDenNgay.Value.Date)
-            {
-                if (kiemTraHopLeNgay)
-                {
-                    MessageBox.Show(
-                        "Ngày bắt đầu không được lớn hơn ngày kết thúc!",
-                        "Bộ lọc không hợp lệ",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-                    dtpTuNgay.Focus();
-                }
-                return;
-            }
-
             try
             {
-                BoLocThongKe loc = DocBoLocHienTai();
+                BoLocThongKe loc = new BoLocThongKe();
                 ChiSoTongQuanThongKe kpi = ThongKeRepository.LayChiSoTongQuan(loc);
 
                 lblValTongSV.Text = string.Format("{0:N0} SV", kpi.TongSinhVien);

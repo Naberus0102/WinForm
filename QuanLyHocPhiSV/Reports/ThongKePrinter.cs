@@ -215,8 +215,8 @@ namespace QuanLyHocPhiSV.Reports
             Color mauKhungNgoai = Color.FromArgb(153, 180, 209);
             Color mauChuChinh = Color.FromArgb(20, 35, 65);
             Color mauNenHeaderBang = Color.FromArgb(30, 68, 122);
-            Color mauNenTongCong = Color.FromArgb(232, 240, 250);
-            Color mauNenKpi = Color.FromArgb(245, 248, 253);
+            Color mauNenTongCong = Color.FromArgb(205, 232, 240, 250);
+            Color mauNenKpi = Color.FromArgb(205, 245, 248, 253);
 
             using (Pen penKhungNgoai = new Pen(mauKhungNgoai, 5f))
             using (Pen penKhungTrong = new Pen(Color.FromArgb(100, 128, 160), 0.9f))
@@ -224,6 +224,13 @@ namespace QuanLyHocPhiSV.Reports
                 g.DrawRectangle(penKhungNgoai, margin);
                 g.DrawRectangle(penKhungTrong, inner.Left - 5, inner.Top - 5, inner.Width + 10, inner.Height + 10);
             }
+
+            // Logo mờ làm nền (watermark) căn giữa đằng sau nội dung báo cáo thống kê
+            LogoTruongHelper.VeWatermarkLenGraphics(
+                g,
+                new RectangleF(inner.Left, inner.Top + 68f, inner.Width, inner.Height - 90f),
+                0.56f,
+                0.10f);
 
             using (Font fTenTruong = new Font("Times New Roman", 11f, FontStyle.Bold))
             using (Font fDonViInfo = new Font("Times New Roman", 9f, FontStyle.Regular))
@@ -258,14 +265,27 @@ namespace QuanLyHocPhiSV.Reports
 
                 if (_soTrangHienTai == 1)
                 {
-                    // 1. Đầu trang: Đơn vị bên trái + Quốc hiệu tiêu ngữ bên phải
+                    // 1. Đầu trang: Logo + Đơn vị bên trái, Quốc hiệu tiêu ngữ bên phải
                     float leftColW = width * 0.56f;
                     float rightColX = left + leftColW;
                     float rightColW = width - leftColW;
 
-                    g.DrawString(TenDonVi, fTenTruong, brDarkBlue, new RectangleF(left, y, leftColW, 20));
-                    g.DrawString(DiaChiDonVi, fDonViInfo, brBlack, new RectangleF(left, y + 19, leftColW, 17));
-                    g.DrawString(LienHeDonVi, fDonViInfo, brBlack, new RectangleF(left, y + 36, leftColW, 17));
+                    float textLeft = left;
+                    float donViWidth = leftColW;
+                    using (Bitmap logo = LogoTruongHelper.TaoBitmapLogoGoc())
+                    {
+                        if (logo != null)
+                        {
+                            float logoSize = 56f;
+                            g.DrawImage(logo, new RectangleF(left, y + 1f, logoSize, logoSize));
+                            textLeft = left + logoSize + 10f;
+                            donViWidth = leftColW - (logoSize + 10f);
+                        }
+                    }
+
+                    g.DrawString(TenDonVi, fTenTruong, brDarkBlue, new RectangleF(textLeft, y, donViWidth, 20));
+                    g.DrawString(DiaChiDonVi, fDonViInfo, brBlack, new RectangleF(textLeft, y + 19, donViWidth, 17));
+                    g.DrawString(LienHeDonVi, fDonViInfo, brBlack, new RectangleF(textLeft, y + 36, donViWidth, 17));
 
                     g.DrawString("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", fQuocHieu, brBlack, new RectangleF(rightColX, y, rightColW, 19), sfCenter);
                     g.DrawString("Độc lập - Tự do - Hạnh phúc", fTieuNgu, brBlack, new RectangleF(rightColX, y + 19, rightColW, 18), sfCenter);
@@ -286,39 +306,14 @@ namespace QuanLyHocPhiSV.Reports
                     g.DrawString(_baoCao.TenBaoCao, fTieuDe, brDarkBlue, new RectangleF(left, y, width, 25), sfCenter);
                     y += 24;
                     g.DrawString(
-                        string.Format("Thời gian lập báo cáo: {0:dd/MM/yyyy HH:mm}  |  Khoảng thời gian thống kê: {1}",
-                            _baoCao.ThoiGianLap,
-                            _baoCao.MoTaBoLoc.KhoangThoiGian),
+                        string.Format("Thời gian lập báo cáo: {0:dd/MM/yyyy HH:mm}", _baoCao.ThoiGianLap),
                         fSub,
                         brBlack,
                         new RectangleF(left, y, width, 18),
                         sfCenter);
-                    y += 22;
+                    y += 24;
 
-                    // 3. Khối phạm vi & điều kiện lọc (2 dòng x 3 cột gọn)
-                    RectangleF filterRect = new RectangleF(left, y, width, 44);
-                    g.FillRectangle(brKpiBg, filterRect);
-                    g.DrawRectangle(penBorder, filterRect.X, filterRect.Y, filterRect.Width, filterRect.Height);
-
-                    float fc1 = left + 8;
-                    float fc2 = left + width * 0.34f;
-                    float fc3 = left + width * 0.68f;
-                    float fw1 = width * 0.32f;
-                    float fw2 = width * 0.33f;
-                    float fw3 = width * 0.31f;
-
-                    VeNhanGiaTriNgan(g, fLabelBold, fValue, brBlack, fc1, y + 5, fw1, "Khoa/Viện: ", _baoCao.MoTaBoLoc.TenKhoa);
-                    VeNhanGiaTriNgan(g, fLabelBold, fValue, brBlack, fc2, y + 5, fw2, "Ngành: ", _baoCao.MoTaBoLoc.TenNganh);
-                    VeNhanGiaTriNgan(g, fLabelBold, fValue, brBlack, fc3, y + 5, fw3, "Chuyên ngành: ", _baoCao.MoTaBoLoc.TenChuyenNganh);
-
-                    VeNhanGiaTriNgan(g, fLabelBold, fValue, brBlack, fc1, y + 24, fw1, "Năm học / Học kỳ: ",
-                        string.Format("{0} - {1}", _baoCao.MoTaBoLoc.NamHoc, _baoCao.MoTaBoLoc.TenHocKy));
-                    VeNhanGiaTriNgan(g, fLabelBold, fValue, brBlack, fc2, y + 24, fw2, "Trạng thái TT: ", _baoCao.MoTaBoLoc.TrangThai);
-                    VeNhanGiaTriNgan(g, fLabelBold, fValue, brBlack, fc3, y + 24, fw3, "Phương thức TT: ", _baoCao.MoTaBoLoc.PhuongThuc);
-
-                    y += 50;
-
-                    // 4. Khối 6 chỉ số tổng quan KPI
+                    // 3. Khối 6 chỉ số tổng quan KPI
                     float kpiH = 44f;
                     float kpiW = width / 6f;
                     string[] kpiTitles =
@@ -383,7 +378,7 @@ namespace QuanLyHocPhiSV.Reports
                     y += 26f;
                     RectangleF emptyRect = new RectangleF(left, y, width, 30f);
                     g.DrawRectangle(penBorder, emptyRect.X, emptyRect.Y, emptyRect.Width, emptyRect.Height);
-                    g.DrawString("Không có dữ liệu phù hợp với điều kiện lọc đã chọn.", fSub, brBlack, emptyRect, sfMid);
+                    g.DrawString("Chưa có dữ liệu thống kê.", fSub, brBlack, emptyRect, sfMid);
                     y += 38f;
                 }
                 else if (_currentRowIndex < _baoCao.DanhSachHang.Count)
@@ -491,30 +486,6 @@ namespace QuanLyHocPhiSV.Reports
             }
 
             return widths;
-        }
-
-        private static void VeNhanGiaTriNgan(
-            Graphics g,
-            Font fLabel,
-            Font fValue,
-            Brush brush,
-            float x,
-            float y,
-            float maxW,
-            string nhan,
-            string giaTri)
-        {
-            SizeF labelSz = g.MeasureString(nhan, fLabel);
-            g.DrawString(nhan, fLabel, brush, x, y);
-            using (StringFormat sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
-            {
-                g.DrawString(
-                    string.IsNullOrWhiteSpace(giaTri) ? "---" : giaTri,
-                    fValue,
-                    brush,
-                    new RectangleF(x + labelSz.Width - 2f, y, Math.Max(30f, maxW - labelSz.Width), 18f),
-                    sf);
-            }
         }
 
         private void VeHangBang(

@@ -158,10 +158,19 @@ namespace QuanLyHocPhiSV.Reports
             public byte[] PngBytes { get; set; }
         }
 
+        private class WatermarkImageItem
+        {
+            public byte[] PngBytes { get; set; }
+            public long WidthEmu { get; set; }
+            public long HeightEmu { get; set; }
+            public int DocPrId { get; set; }
+        }
+
         private readonly bool _landscape;
         private readonly int _marginTwips;
         private readonly List<object> _blocks = new List<object>(); // DocxParagraph or DocxTable
         private readonly List<EmbeddedImageItem> _images = new List<EmbeddedImageItem>();
+        private WatermarkImageItem _watermark;
         private int _nextDocPrId = 1;
 
         public int ContentWidthTwips
@@ -248,6 +257,43 @@ namespace QuanLyHocPhiSV.Reports
             };
         }
 
+        /// <summary>
+        /// Gắn ảnh nền mờ (watermark) căn giữa trang nằm phía sau văn bản thông qua Header OOXML.
+        /// </summary>
+        public void SetBackgroundWatermark(Image watermarkImage, double maxWidthInches, double maxHeightInches)
+        {
+            if (watermarkImage == null || watermarkImage.Width <= 0 || watermarkImage.Height <= 0)
+            {
+                _watermark = null;
+                return;
+            }
+
+            byte[] pngBytes;
+            using (MemoryStream ms = new MemoryStream())
+            {
+                watermarkImage.Save(ms, ImageFormat.Png);
+                pngBytes = ms.ToArray();
+            }
+
+            double aspect = (double)watermarkImage.Width / watermarkImage.Height;
+            double targetW = maxWidthInches;
+            double targetH = targetW / aspect;
+            if (targetH > maxHeightInches)
+            {
+                targetH = maxHeightInches;
+                targetW = targetH * aspect;
+            }
+
+            const double emuPerInch = 914400.0;
+            _watermark = new WatermarkImageItem
+            {
+                PngBytes = pngBytes,
+                WidthEmu = (long)Math.Round(targetW * emuPerInch),
+                HeightEmu = (long)Math.Round(targetH * emuPerInch),
+                DocPrId = _nextDocPrId++
+            };
+        }
+
         public void Save(string filePath)
         {
             if (string.IsNullOrWhiteSpace(filePath))
@@ -269,6 +315,17 @@ namespace QuanLyHocPhiSV.Reports
                 WriteXmlEntry(zip, "word/_rels/document.xml.rels", WriteDocumentRels);
                 WriteXmlEntry(zip, "word/styles.xml", WriteStylesXml);
                 WriteXmlEntry(zip, "word/document.xml", WriteDocumentXml);
+
+                if (_watermark != null)
+                {
+                    WriteXmlEntry(zip, "word/header1.xml", WriteWatermarkHeaderXml);
+                    WriteXmlEntry(zip, "word/_rels/header1.xml.rels", WriteWatermarkHeaderRels);
+                    ZipArchiveEntry wmEntry = zip.CreateEntry("word/media/watermark.png", CompressionLevel.NoCompression);
+                    using (Stream s = wmEntry.Open())
+                    {
+                        s.Write(_watermark.PngBytes, 0, _watermark.PngBytes.Length);
+                    }
+                }
 
                 foreach (EmbeddedImageItem img in _images)
                 {
@@ -305,13 +362,17 @@ namespace QuanLyHocPhiSV.Reports
 
             WriteDefaultType(w, "rels", "application/vnd.openxmlformats-package.relationships+xml");
             WriteDefaultType(w, "xml", "application/xml");
-            if (_images.Count > 0)
+            if (_images.Count > 0 || _watermark != null)
             {
                 WriteDefaultType(w, "png", "image/png");
             }
 
             WriteOverrideType(w, "/word/document.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml");
             WriteOverrideType(w, "/word/styles.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml");
+            if (_watermark != null)
+            {
+                WriteOverrideType(w, "/word/header1.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml");
+            }
 
             w.WriteEndElement();
         }
@@ -359,6 +420,15 @@ namespace QuanLyHocPhiSV.Reports
                 w.WriteAttributeString("Id", img.RelId);
                 w.WriteAttributeString("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image");
                 w.WriteAttributeString("Target", img.MediaPath);
+                w.WriteEndElement();
+            }
+
+            if (_watermark != null)
+            {
+                w.WriteStartElement("Relationship", PkgRelNs);
+                w.WriteAttributeString("Id", "rIdHeader1");
+                w.WriteAttributeString("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/header");
+                w.WriteAttributeString("Target", "header1.xml");
                 w.WriteEndElement();
             }
 
@@ -441,6 +511,13 @@ namespace QuanLyHocPhiSV.Reports
 
             // Section properties (khổ giấy A4 dọc/ngang)
             w.WriteStartElement("w", "sectPr", WNs);
+            if (_watermark != null)
+            {
+                w.WriteStartElement("w", "headerReference", WNs);
+                w.WriteAttributeString("w", "type", WNs, "default");
+                w.WriteAttributeString("r", "id", RNs, "rIdHeader1");
+                w.WriteEndElement();
+            }
             w.WriteStartElement("w", "pgSz", WNs);
             if (_landscape)
             {
@@ -678,6 +755,146 @@ namespace QuanLyHocPhiSV.Reports
             w.WriteEndElement(); // inline
             w.WriteEndElement(); // drawing
             w.WriteEndElement(); // r
+        }
+
+        private static void WriteWatermarkHeaderRels(XmlWriter w)
+        {
+            w.WriteStartElement("Relationships", PkgRelNs);
+            w.WriteStartElement("Relationship", PkgRelNs);
+            w.WriteAttributeString("Id", "rId1");
+            w.WriteAttributeString("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image");
+            w.WriteAttributeString("Target", "media/watermark.png");
+            w.WriteEndElement();
+            w.WriteEndElement();
+        }
+
+        private void WriteWatermarkHeaderXml(XmlWriter w)
+        {
+            string cx = _watermark.WidthEmu.ToString(CultureInfo.InvariantCulture);
+            string cy = _watermark.HeightEmu.ToString(CultureInfo.InvariantCulture);
+            string id1 = _watermark.DocPrId.ToString(CultureInfo.InvariantCulture);
+            string id2 = (_watermark.DocPrId + 2000).ToString(CultureInfo.InvariantCulture);
+
+            w.WriteStartElement("w", "hdr", WNs);
+            w.WriteAttributeString("xmlns", "r", null, RNs);
+            w.WriteAttributeString("xmlns", "wp", null, WpNs);
+            w.WriteAttributeString("xmlns", "a", null, ANs);
+            w.WriteAttributeString("xmlns", "pic", null, PicNs);
+
+            w.WriteStartElement("w", "p", WNs);
+            w.WriteStartElement("w", "r", WNs);
+            w.WriteStartElement("w", "drawing", WNs);
+
+            // wp:anchor với behindDoc="1" đặt ảnh nằm sau nội dung và căn giữa trang
+            w.WriteStartElement("wp", "anchor", WpNs);
+            w.WriteAttributeString("distT", "0");
+            w.WriteAttributeString("distB", "0");
+            w.WriteAttributeString("distL", "0");
+            w.WriteAttributeString("distR", "0");
+            w.WriteAttributeString("simplePos", "0");
+            w.WriteAttributeString("relativeHeight", "251658240");
+            w.WriteAttributeString("behindDoc", "1");
+            w.WriteAttributeString("locked", "0");
+            w.WriteAttributeString("layoutInCell", "1");
+            w.WriteAttributeString("allowOverlap", "1");
+
+            w.WriteStartElement("wp", "simplePos", WpNs);
+            w.WriteAttributeString("x", "0");
+            w.WriteAttributeString("y", "0");
+            w.WriteEndElement();
+
+            w.WriteStartElement("wp", "positionH", WpNs);
+            w.WriteAttributeString("relativeFrom", "page");
+            w.WriteStartElement("wp", "align", WpNs);
+            w.WriteString("center");
+            w.WriteEndElement();
+            w.WriteEndElement();
+
+            w.WriteStartElement("wp", "positionV", WpNs);
+            w.WriteAttributeString("relativeFrom", "page");
+            w.WriteStartElement("wp", "align", WpNs);
+            w.WriteString("center");
+            w.WriteEndElement();
+            w.WriteEndElement();
+
+            w.WriteStartElement("wp", "extent", WpNs);
+            w.WriteAttributeString("cx", cx);
+            w.WriteAttributeString("cy", cy);
+            w.WriteEndElement();
+
+            w.WriteStartElement("wp", "effectExtent", WpNs);
+            w.WriteAttributeString("l", "0");
+            w.WriteAttributeString("t", "0");
+            w.WriteAttributeString("r", "0");
+            w.WriteAttributeString("b", "0");
+            w.WriteEndElement();
+
+            w.WriteStartElement("wp", "wrapNone", WpNs);
+            w.WriteEndElement();
+
+            w.WriteStartElement("wp", "docPr", WpNs);
+            w.WriteAttributeString("id", id1);
+            w.WriteAttributeString("name", "WatermarkLogo");
+            w.WriteEndElement();
+
+            w.WriteStartElement("wp", "cNvGraphicFramePr", WpNs);
+            w.WriteStartElement("a", "graphicFrameLocks", ANs);
+            w.WriteAttributeString("noChangeAspect", "1");
+            w.WriteEndElement();
+            w.WriteEndElement();
+
+            w.WriteStartElement("a", "graphic", ANs);
+            w.WriteStartElement("a", "graphicData", ANs);
+            w.WriteAttributeString("uri", PicNs);
+
+            w.WriteStartElement("pic", "pic", PicNs);
+
+            w.WriteStartElement("pic", "nvPicPr", PicNs);
+            w.WriteStartElement("pic", "cNvPr", PicNs);
+            w.WriteAttributeString("id", id2);
+            w.WriteAttributeString("name", "watermark.png");
+            w.WriteEndElement();
+            w.WriteStartElement("pic", "cNvPicPr", PicNs);
+            w.WriteEndElement();
+            w.WriteEndElement(); // nvPicPr
+
+            w.WriteStartElement("pic", "blipFill", PicNs);
+            w.WriteStartElement("a", "blip", ANs);
+            w.WriteAttributeString("r", "embed", RNs, "rId1");
+            w.WriteEndElement();
+            w.WriteStartElement("a", "stretch", ANs);
+            w.WriteStartElement("a", "fillRect", ANs);
+            w.WriteEndElement();
+            w.WriteEndElement();
+            w.WriteEndElement(); // blipFill
+
+            w.WriteStartElement("pic", "spPr", PicNs);
+            w.WriteStartElement("a", "xfrm", ANs);
+            w.WriteStartElement("a", "off", ANs);
+            w.WriteAttributeString("x", "0");
+            w.WriteAttributeString("y", "0");
+            w.WriteEndElement();
+            w.WriteStartElement("a", "ext", ANs);
+            w.WriteAttributeString("cx", cx);
+            w.WriteAttributeString("cy", cy);
+            w.WriteEndElement();
+            w.WriteEndElement(); // xfrm
+
+            w.WriteStartElement("a", "prstGeom", ANs);
+            w.WriteAttributeString("prst", "rect");
+            w.WriteStartElement("a", "avLst", ANs);
+            w.WriteEndElement();
+            w.WriteEndElement();
+            w.WriteEndElement(); // spPr
+
+            w.WriteEndElement(); // pic
+            w.WriteEndElement(); // graphicData
+            w.WriteEndElement(); // graphic
+            w.WriteEndElement(); // anchor
+            w.WriteEndElement(); // drawing
+            w.WriteEndElement(); // r
+            w.WriteEndElement(); // p
+            w.WriteEndElement(); // hdr
         }
 
         private static void WriteTable(XmlWriter w, DocxTable tbl)

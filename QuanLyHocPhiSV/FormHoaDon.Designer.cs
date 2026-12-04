@@ -38,6 +38,7 @@ namespace QuanLyHocPhiSV
             this.pnlScroll = new System.Windows.Forms.Panel();
             this.pnlVien = new System.Windows.Forms.Panel();
             this.pnlGiayHoaDon = new System.Windows.Forms.Panel();
+            this.picLogoTruong = new System.Windows.Forms.PictureBox();
             this.pnlMetaHoaDon = new System.Windows.Forms.Panel();
             this.lblNgayLapValue = new System.Windows.Forms.Label();
             this.lblNgayLapTit = new System.Windows.Forms.Label();
@@ -118,6 +119,7 @@ namespace QuanLyHocPhiSV
             this.pnlScroll.SuspendLayout();
             this.pnlVien.SuspendLayout();
             this.pnlGiayHoaDon.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLogoTruong)).BeginInit();
             this.pnlMetaHoaDon.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvChiTiet)).BeginInit();
             this.pnlCongTien.SuspendLayout();
@@ -295,17 +297,28 @@ namespace QuanLyHocPhiSV
             this.pnlGiayHoaDon.Controls.Add(this.lblDienThoaiTruong);
             this.pnlGiayHoaDon.Controls.Add(this.lblDiaChiTruong);
             this.pnlGiayHoaDon.Controls.Add(this.lblTenTruong);
+            this.pnlGiayHoaDon.Controls.Add(this.picLogoTruong);
             this.pnlGiayHoaDon.Location = new System.Drawing.Point(12, 12);
             this.pnlGiayHoaDon.Name = "pnlGiayHoaDon";
             this.pnlGiayHoaDon.Size = new System.Drawing.Size(740, 922);
             this.pnlGiayHoaDon.TabIndex = 1;
+            // 
+            // picLogoTruong
+            // 
+            this.picLogoTruong.BackColor = System.Drawing.Color.Transparent;
+            this.picLogoTruong.Location = new System.Drawing.Point(22, 18);
+            this.picLogoTruong.Name = "picLogoTruong";
+            this.picLogoTruong.Size = new System.Drawing.Size(72, 72);
+            this.picLogoTruong.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picLogoTruong.TabIndex = 49;
+            this.picLogoTruong.TabStop = false;
             // 
             // lblTenTruong
             // 
             this.lblTenTruong.AutoSize = true;
             this.lblTenTruong.Font = new System.Drawing.Font("Times New Roman", 11F, System.Drawing.FontStyle.Bold);
             this.lblTenTruong.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(35)))), ((int)(((byte)(65)))));
-            this.lblTenTruong.Location = new System.Drawing.Point(24, 16);
+            this.lblTenTruong.Location = new System.Drawing.Point(102, 16);
             this.lblTenTruong.Name = "lblTenTruong";
             this.lblTenTruong.Size = new System.Drawing.Size(356, 22);
             this.lblTenTruong.TabIndex = 0;
@@ -314,7 +327,8 @@ namespace QuanLyHocPhiSV
             // lblDiaChiTruong
             // 
             this.lblDiaChiTruong.AutoSize = true;
-            this.lblDiaChiTruong.Location = new System.Drawing.Point(24, 42);
+            this.lblDiaChiTruong.Location = new System.Drawing.Point(102, 42);
+            this.lblDiaChiTruong.MaximumSize = new System.Drawing.Size(396, 0);
             this.lblDiaChiTruong.Name = "lblDiaChiTruong";
             this.lblDiaChiTruong.Size = new System.Drawing.Size(394, 17);
             this.lblDiaChiTruong.TabIndex = 1;
@@ -323,7 +337,7 @@ namespace QuanLyHocPhiSV
             // lblDienThoaiTruong
             // 
             this.lblDienThoaiTruong.AutoSize = true;
-            this.lblDienThoaiTruong.Location = new System.Drawing.Point(24, 62);
+            this.lblDienThoaiTruong.Location = new System.Drawing.Point(102, 62);
             this.lblDienThoaiTruong.Name = "lblDienThoaiTruong";
             this.lblDienThoaiTruong.Size = new System.Drawing.Size(173, 17);
             this.lblDienThoaiTruong.TabIndex = 2;
@@ -332,7 +346,7 @@ namespace QuanLyHocPhiSV
             // lblWebsiteTruong
             // 
             this.lblWebsiteTruong.AutoSize = true;
-            this.lblWebsiteTruong.Location = new System.Drawing.Point(24, 82);
+            this.lblWebsiteTruong.Location = new System.Drawing.Point(102, 82);
             this.lblWebsiteTruong.Name = "lblWebsiteTruong";
             this.lblWebsiteTruong.Size = new System.Drawing.Size(228, 17);
             this.lblWebsiteTruong.TabIndex = 3;
@@ -659,6 +673,7 @@ namespace QuanLyHocPhiSV
             // 
             this.dgvChiTiet.AllowUserToAddRows = false;
             this.dgvChiTiet.AllowUserToDeleteRows = false;
+            this.dgvChiTiet.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.AllCells;
             this.dgvChiTiet.BackgroundColor = System.Drawing.Color.White;
             this.dgvChiTiet.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvChiTiet.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
@@ -963,6 +978,7 @@ namespace QuanLyHocPhiSV
             this.pnlVien.ResumeLayout(false);
             this.pnlGiayHoaDon.ResumeLayout(false);
             this.pnlGiayHoaDon.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLogoTruong)).EndInit();
             this.pnlMetaHoaDon.ResumeLayout(false);
             this.pnlMetaHoaDon.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvChiTiet)).EndInit();
@@ -989,6 +1005,7 @@ namespace QuanLyHocPhiSV
         private System.Windows.Forms.Panel pnlScroll;
         private System.Windows.Forms.Panel pnlVien;
         private System.Windows.Forms.Panel pnlGiayHoaDon;
+        private System.Windows.Forms.PictureBox picLogoTruong;
         private System.Windows.Forms.Label lblTenTruong;
         private System.Windows.Forms.Label lblDiaChiTruong;
         private System.Windows.Forms.Label lblDienThoaiTruong;

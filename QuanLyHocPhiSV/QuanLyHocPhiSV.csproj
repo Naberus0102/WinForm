@@ -68,18 +68,6 @@
     <Compile Include="Form3.Designer.cs">
       <DependentUpon>Form3.cs</DependentUpon>
     </Compile>
-    <Compile Include="Form4.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Form4.Designer.cs">
-      <DependentUpon>Form4.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Form5.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Form5.Designer.cs">
-      <DependentUpon>Form5.cs</DependentUpon>
-    </Compile>
     <Compile Include="FormHoaDon.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -97,6 +85,7 @@
     <Compile Include="DataAccess\ThongKeRepository.cs" />
     <Compile Include="Reports\HoaDonOfficeExporter.cs" />
     <Compile Include="Reports\HoaDonPrinter.cs" />
+    <Compile Include="Reports\LogoTruongHelper.cs" />
     <Compile Include="Reports\OoxmlDocxWriter.cs" />
     <Compile Include="Reports\OoxmlXlsxWriter.cs" />
     <Compile Include="Reports\PdfDocumentWriter.cs" />
@@ -117,18 +106,13 @@
     <EmbeddedResource Include="Form3.resx">
       <DependentUpon>Form3.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Form4.resx">
-      <DependentUpon>Form4.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Form5.resx">
-      <DependentUpon>Form5.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="FormHoaDon.resx">
       <DependentUpon>FormHoaDon.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormBaoCaoThongKe.resx">
       <DependentUpon>FormBaoCaoThongKe.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Resources\LogoTruongDaiHocHangHai.png" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>

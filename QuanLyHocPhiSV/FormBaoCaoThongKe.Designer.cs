@@ -27,6 +27,7 @@ namespace QuanLyHocPhiSV
             this.pnlScroll = new System.Windows.Forms.Panel();
             this.pnlVien = new System.Windows.Forms.Panel();
             this.pnlGiayBaoCao = new System.Windows.Forms.Panel();
+            this.picLogoTruong = new System.Windows.Forms.PictureBox();
             this.lblTenTruong = new System.Windows.Forms.Label();
             this.lblDiaChiTruong = new System.Windows.Forms.Label();
             this.lblLienHeTruong = new System.Windows.Forms.Label();
@@ -36,13 +37,6 @@ namespace QuanLyHocPhiSV
             this.lblDuongKe = new System.Windows.Forms.Label();
             this.lblTenBaoCao = new System.Windows.Forms.Label();
             this.lblThoiGianLap = new System.Windows.Forms.Label();
-            this.pnlBoLoc = new System.Windows.Forms.Panel();
-            this.lblLocKhoa = new System.Windows.Forms.Label();
-            this.lblLocNganh = new System.Windows.Forms.Label();
-            this.lblLocChuyenNganh = new System.Windows.Forms.Label();
-            this.lblLocNamHocKy = new System.Windows.Forms.Label();
-            this.lblLocTrangThai = new System.Windows.Forms.Label();
-            this.lblLocPhuongThuc = new System.Windows.Forms.Label();
             this.pnlKpi = new System.Windows.Forms.Panel();
             this.lblKpiTit1 = new System.Windows.Forms.Label();
             this.lblKpiTongSV = new System.Windows.Forms.Label();
@@ -67,7 +61,7 @@ namespace QuanLyHocPhiSV
             this.pnlScroll.SuspendLayout();
             this.pnlVien.SuspendLayout();
             this.pnlGiayBaoCao.SuspendLayout();
-            this.pnlBoLoc.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLogoTruong)).BeginInit();
             this.pnlKpi.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvBaoCao)).BeginInit();
             this.SuspendLayout();
@@ -190,7 +184,6 @@ namespace QuanLyHocPhiSV
             this.pnlGiayBaoCao.Controls.Add(this.lblTongTienBangChu);
             this.pnlGiayBaoCao.Controls.Add(this.dgvBaoCao);
             this.pnlGiayBaoCao.Controls.Add(this.pnlKpi);
-            this.pnlGiayBaoCao.Controls.Add(this.pnlBoLoc);
             this.pnlGiayBaoCao.Controls.Add(this.lblThoiGianLap);
             this.pnlGiayBaoCao.Controls.Add(this.lblTenBaoCao);
             this.pnlGiayBaoCao.Controls.Add(this.lblDuongKe);
@@ -200,29 +193,40 @@ namespace QuanLyHocPhiSV
             this.pnlGiayBaoCao.Controls.Add(this.lblLienHeTruong);
             this.pnlGiayBaoCao.Controls.Add(this.lblDiaChiTruong);
             this.pnlGiayBaoCao.Controls.Add(this.lblTenTruong);
+            this.pnlGiayBaoCao.Controls.Add(this.picLogoTruong);
             this.pnlGiayBaoCao.Location = new System.Drawing.Point(12, 12);
             this.pnlGiayBaoCao.Name = "pnlGiayBaoCao";
             this.pnlGiayBaoCao.Size = new System.Drawing.Size(1010, 836);
             this.pnlGiayBaoCao.TabIndex = 0;
 
+            this.picLogoTruong.BackColor = System.Drawing.Color.Transparent;
+            this.picLogoTruong.Location = new System.Drawing.Point(22, 14);
+            this.picLogoTruong.Name = "picLogoTruong";
+            this.picLogoTruong.Size = new System.Drawing.Size(64, 64);
+            this.picLogoTruong.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picLogoTruong.TabIndex = 17;
+            this.picLogoTruong.TabStop = false;
+
             this.lblTenTruong.AutoSize = true;
             this.lblTenTruong.Font = new System.Drawing.Font("Times New Roman", 11F, System.Drawing.FontStyle.Bold);
             this.lblTenTruong.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(35)))), ((int)(((byte)(65)))));
-            this.lblTenTruong.Location = new System.Drawing.Point(24, 16);
+            this.lblTenTruong.Location = new System.Drawing.Point(96, 16);
             this.lblTenTruong.Name = "lblTenTruong";
             this.lblTenTruong.Size = new System.Drawing.Size(356, 22);
             this.lblTenTruong.TabIndex = 0;
             this.lblTenTruong.Text = "TRƯỜNG ĐẠI HỌC HÀNG HẢI VIỆT NAM";
 
             this.lblDiaChiTruong.AutoSize = true;
-            this.lblDiaChiTruong.Location = new System.Drawing.Point(24, 40);
+            this.lblDiaChiTruong.Location = new System.Drawing.Point(96, 40);
+            this.lblDiaChiTruong.MaximumSize = new System.Drawing.Size(462, 0);
             this.lblDiaChiTruong.Name = "lblDiaChiTruong";
             this.lblDiaChiTruong.Size = new System.Drawing.Size(394, 17);
             this.lblDiaChiTruong.TabIndex = 1;
             this.lblDiaChiTruong.Text = "Địa chỉ: 484 Lạch Tray, P. Lê Chân, TP. Hải Phòng, Việt Nam";
 
             this.lblLienHeTruong.AutoSize = true;
-            this.lblLienHeTruong.Location = new System.Drawing.Point(24, 60);
+            this.lblLienHeTruong.Location = new System.Drawing.Point(96, 60);
+            this.lblLienHeTruong.MaximumSize = new System.Drawing.Size(462, 0);
             this.lblLienHeTruong.Name = "lblLienHeTruong";
             this.lblLienHeTruong.Size = new System.Drawing.Size(390, 17);
             this.lblLienHeTruong.TabIndex = 2;
@@ -275,57 +279,6 @@ namespace QuanLyHocPhiSV
             this.lblThoiGianLap.Text = "Thời gian lập báo cáo: ...";
             this.lblThoiGianLap.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
-            // pnlBoLoc
-            // 
-            this.pnlBoLoc.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(246)))), ((int)(((byte)(249)))), ((int)(((byte)(253)))));
-            this.pnlBoLoc.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlBoLoc.Controls.Add(this.lblLocPhuongThuc);
-            this.pnlBoLoc.Controls.Add(this.lblLocTrangThai);
-            this.pnlBoLoc.Controls.Add(this.lblLocNamHocKy);
-            this.pnlBoLoc.Controls.Add(this.lblLocChuyenNganh);
-            this.pnlBoLoc.Controls.Add(this.lblLocNganh);
-            this.pnlBoLoc.Controls.Add(this.lblLocKhoa);
-            this.pnlBoLoc.Location = new System.Drawing.Point(24, 160);
-            this.pnlBoLoc.Name = "pnlBoLoc";
-            this.pnlBoLoc.Size = new System.Drawing.Size(962, 54);
-            this.pnlBoLoc.TabIndex = 9;
-
-            this.lblLocKhoa.AutoEllipsis = true;
-            this.lblLocKhoa.Location = new System.Drawing.Point(10, 6);
-            this.lblLocKhoa.Name = "lblLocKhoa";
-            this.lblLocKhoa.Size = new System.Drawing.Size(305, 19);
-            this.lblLocKhoa.Text = "Khoa/Viện:";
-
-            this.lblLocNganh.AutoEllipsis = true;
-            this.lblLocNganh.Location = new System.Drawing.Point(325, 6);
-            this.lblLocNganh.Name = "lblLocNganh";
-            this.lblLocNganh.Size = new System.Drawing.Size(305, 19);
-            this.lblLocNganh.Text = "Ngành:";
-
-            this.lblLocChuyenNganh.AutoEllipsis = true;
-            this.lblLocChuyenNganh.Location = new System.Drawing.Point(640, 6);
-            this.lblLocChuyenNganh.Name = "lblLocChuyenNganh";
-            this.lblLocChuyenNganh.Size = new System.Drawing.Size(312, 19);
-            this.lblLocChuyenNganh.Text = "Chuyên ngành:";
-
-            this.lblLocNamHocKy.AutoEllipsis = true;
-            this.lblLocNamHocKy.Location = new System.Drawing.Point(10, 29);
-            this.lblLocNamHocKy.Name = "lblLocNamHocKy";
-            this.lblLocNamHocKy.Size = new System.Drawing.Size(305, 19);
-            this.lblLocNamHocKy.Text = "Năm học / Học kỳ:";
-
-            this.lblLocTrangThai.AutoEllipsis = true;
-            this.lblLocTrangThai.Location = new System.Drawing.Point(325, 29);
-            this.lblLocTrangThai.Name = "lblLocTrangThai";
-            this.lblLocTrangThai.Size = new System.Drawing.Size(305, 19);
-            this.lblLocTrangThai.Text = "Trạng thái TT:";
-
-            this.lblLocPhuongThuc.AutoEllipsis = true;
-            this.lblLocPhuongThuc.Location = new System.Drawing.Point(640, 29);
-            this.lblLocPhuongThuc.Name = "lblLocPhuongThuc";
-            this.lblLocPhuongThuc.Size = new System.Drawing.Size(312, 19);
-            this.lblLocPhuongThuc.Text = "Phương thức TT:";
-            // 
             // pnlKpi
             // 
             this.pnlKpi.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(251)))), ((int)(((byte)(255)))));
@@ -342,10 +295,10 @@ namespace QuanLyHocPhiSV
             this.pnlKpi.Controls.Add(this.lblKpiTit2);
             this.pnlKpi.Controls.Add(this.lblKpiTongSV);
             this.pnlKpi.Controls.Add(this.lblKpiTit1);
-            this.pnlKpi.Location = new System.Drawing.Point(24, 222);
+            this.pnlKpi.Location = new System.Drawing.Point(24, 160);
             this.pnlKpi.Name = "pnlKpi";
             this.pnlKpi.Size = new System.Drawing.Size(962, 60);
-            this.pnlKpi.TabIndex = 10;
+            this.pnlKpi.TabIndex = 9;
 
             this.lblKpiTit1.Location = new System.Drawing.Point(4, 7);
             this.lblKpiTit1.Size = new System.Drawing.Size(148, 18);
@@ -424,19 +377,19 @@ namespace QuanLyHocPhiSV
             this.dgvBaoCao.AllowUserToAddRows = false;
             this.dgvBaoCao.AllowUserToDeleteRows = false;
             this.dgvBaoCao.AllowUserToResizeRows = false;
-            this.dgvBaoCao.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvBaoCao.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.AllCells;
             this.dgvBaoCao.BackgroundColor = System.Drawing.Color.White;
             this.dgvBaoCao.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvBaoCao.GridColor = System.Drawing.SystemColors.ControlDark;
-            this.dgvBaoCao.Location = new System.Drawing.Point(24, 292);
+            this.dgvBaoCao.Location = new System.Drawing.Point(24, 230);
             this.dgvBaoCao.MultiSelect = false;
             this.dgvBaoCao.Name = "dgvBaoCao";
             this.dgvBaoCao.ReadOnly = true;
             this.dgvBaoCao.RowHeadersVisible = false;
             this.dgvBaoCao.RowTemplate.Height = 25;
             this.dgvBaoCao.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvBaoCao.Size = new System.Drawing.Size(962, 326);
-            this.dgvBaoCao.TabIndex = 11;
+            this.dgvBaoCao.Size = new System.Drawing.Size(962, 388);
+            this.dgvBaoCao.TabIndex = 10;
             // 
             // lblTongTienBangChu
             // 
@@ -508,7 +461,7 @@ namespace QuanLyHocPhiSV
             this.pnlVien.ResumeLayout(false);
             this.pnlGiayBaoCao.ResumeLayout(false);
             this.pnlGiayBaoCao.PerformLayout();
-            this.pnlBoLoc.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.picLogoTruong)).EndInit();
             this.pnlKpi.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvBaoCao)).EndInit();
             this.ResumeLayout(false);
@@ -526,6 +479,7 @@ namespace QuanLyHocPhiSV
         private System.Windows.Forms.Panel pnlScroll;
         private System.Windows.Forms.Panel pnlVien;
         private System.Windows.Forms.Panel pnlGiayBaoCao;
+        private System.Windows.Forms.PictureBox picLogoTruong;
         private System.Windows.Forms.Label lblTenTruong;
         private System.Windows.Forms.Label lblDiaChiTruong;
         private System.Windows.Forms.Label lblLienHeTruong;
@@ -535,13 +489,6 @@ namespace QuanLyHocPhiSV
         private System.Windows.Forms.Label lblDuongKe;
         private System.Windows.Forms.Label lblTenBaoCao;
         private System.Windows.Forms.Label lblThoiGianLap;
-        private System.Windows.Forms.Panel pnlBoLoc;
-        private System.Windows.Forms.Label lblLocKhoa;
-        private System.Windows.Forms.Label lblLocNganh;
-        private System.Windows.Forms.Label lblLocChuyenNganh;
-        private System.Windows.Forms.Label lblLocNamHocKy;
-        private System.Windows.Forms.Label lblLocTrangThai;
-        private System.Windows.Forms.Label lblLocPhuongThuc;
         private System.Windows.Forms.Panel pnlKpi;
         private System.Windows.Forms.Label lblKpiTit1;
         private System.Windows.Forms.Label lblKpiTongSV;

@@ -82,7 +82,7 @@
             // dgvChiTietHocPhi
             // 
             this.dgvChiTietHocPhi.AllowUserToAddRows = false;
-            this.dgvChiTietHocPhi.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvChiTietHocPhi.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.AllCells;
             this.dgvChiTietHocPhi.BackgroundColor = System.Drawing.Color.White;
             this.dgvChiTietHocPhi.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
             this.dgvChiTietHocPhi.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
@@ -103,7 +103,7 @@
             // dgvChiTietPhuPhi
             // 
             this.dgvChiTietPhuPhi.AllowUserToAddRows = false;
-            this.dgvChiTietPhuPhi.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvChiTietPhuPhi.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.AllCells;
             this.dgvChiTietPhuPhi.BackgroundColor = System.Drawing.Color.White;
             this.dgvChiTietPhuPhi.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
             this.dgvChiTietPhuPhi.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;

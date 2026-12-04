@@ -87,6 +87,7 @@
             this.cbbCheDoXem = new System.Windows.Forms.ComboBox();
             this.lblGoiYClickDup = new System.Windows.Forms.Label();
             this.lblCheDoXem = new System.Windows.Forms.Label();
+            this.btnXemTruocBC = new System.Windows.Forms.Button();
             this.grpTongQuanTK = new System.Windows.Forms.GroupBox();
             this.lblValTongThu = new System.Windows.Forms.Label();
             this.lblTitTongThu = new System.Windows.Forms.Label();
@@ -100,28 +101,6 @@
             this.lblTitSVDaTT = new System.Windows.Forms.Label();
             this.lblValTongSV = new System.Windows.Forms.Label();
             this.lblTitTongSV = new System.Windows.Forms.Label();
-            this.grpBoLocTK = new System.Windows.Forms.GroupBox();
-            this.btnXemTruocBC = new System.Windows.Forms.Button();
-            this.btnLamMoiTK = new System.Windows.Forms.Button();
-            this.btnLocThongKe = new System.Windows.Forms.Button();
-            this.dtpDenNgay = new System.Windows.Forms.DateTimePicker();
-            this.lblDenNgay = new System.Windows.Forms.Label();
-            this.dtpTuNgay = new System.Windows.Forms.DateTimePicker();
-            this.chkLocTheoNgay = new System.Windows.Forms.CheckBox();
-            this.cbbTKPhuongThuc = new System.Windows.Forms.ComboBox();
-            this.lblTKPhuongThuc = new System.Windows.Forms.Label();
-            this.cbbTKTrangThai = new System.Windows.Forms.ComboBox();
-            this.lblTKTrangThai = new System.Windows.Forms.Label();
-            this.cbbTKHocKy = new System.Windows.Forms.ComboBox();
-            this.lblTKHocKy = new System.Windows.Forms.Label();
-            this.cbbTKNamHoc = new System.Windows.Forms.ComboBox();
-            this.lblTKNamHoc = new System.Windows.Forms.Label();
-            this.cbbTKChuyenNganh = new System.Windows.Forms.ComboBox();
-            this.lblTKChuyenNganh = new System.Windows.Forms.Label();
-            this.cbbTKNganh = new System.Windows.Forms.ComboBox();
-            this.lblTKNganh = new System.Windows.Forms.Label();
-            this.cbbTKKhoa = new System.Windows.Forms.ComboBox();
-            this.lblTKKhoa = new System.Windows.Forms.Label();
             this.tabQuanLy.SuspendLayout();
             this.tabQLSinhVien.SuspendLayout();
             this.grpTraCuuHP.SuspendLayout();
@@ -136,7 +115,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.chartThongKe)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvThongKe)).BeginInit();
             this.grpTongQuanTK.SuspendLayout();
-            this.grpBoLocTK.SuspendLayout();
             this.SuspendLayout();
             // 
             // tabQuanLy
@@ -504,7 +482,7 @@
             this.dgvKhoanPhi.AllowUserToAddRows = false;
             this.dgvKhoanPhi.AllowUserToDeleteRows = false;
             this.dgvKhoanPhi.AllowUserToResizeRows = false;
-            this.dgvKhoanPhi.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvKhoanPhi.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.AllCells;
             this.dgvKhoanPhi.BackgroundColor = System.Drawing.Color.White;
             this.dgvKhoanPhi.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
             this.dgvKhoanPhi.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
@@ -578,7 +556,7 @@
             this.dgvDonGiaTC.AllowUserToAddRows = false;
             this.dgvDonGiaTC.AllowUserToDeleteRows = false;
             this.dgvDonGiaTC.AllowUserToResizeRows = false;
-            this.dgvDonGiaTC.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvDonGiaTC.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.AllCells;
             this.dgvDonGiaTC.BackgroundColor = System.Drawing.Color.White;
             this.dgvDonGiaTC.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
             this.dgvDonGiaTC.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
@@ -666,8 +644,6 @@
             // 
             this.tabThongKe.Controls.Add(this.grpKetQuaTK);
             this.tabThongKe.Controls.Add(this.grpTongQuanTK);
-            this.tabThongKe.Controls.Add(this.btnXemTruocBC);
-            this.tabThongKe.Controls.Add(this.grpBoLocTK);
             this.tabThongKe.Location = new System.Drawing.Point(4, 25);
             this.tabThongKe.Name = "tabThongKe";
             this.tabThongKe.Padding = new System.Windows.Forms.Padding(3);
@@ -678,17 +654,32 @@
             // 
             // grpKetQuaTK
             // 
+            this.grpKetQuaTK.Controls.Add(this.btnXemTruocBC);
             this.grpKetQuaTK.Controls.Add(this.chartThongKe);
             this.grpKetQuaTK.Controls.Add(this.dgvThongKe);
             this.grpKetQuaTK.Controls.Add(this.lblGoiYClickDup);
             this.grpKetQuaTK.Controls.Add(this.cbbCheDoXem);
             this.grpKetQuaTK.Controls.Add(this.lblCheDoXem);
-            this.grpKetQuaTK.Location = new System.Drawing.Point(14, 242);
+            this.grpKetQuaTK.Location = new System.Drawing.Point(14, 102);
             this.grpKetQuaTK.Name = "grpKetQuaTK";
-            this.grpKetQuaTK.Size = new System.Drawing.Size(1220, 452);
-            this.grpKetQuaTK.TabIndex = 3;
+            this.grpKetQuaTK.Size = new System.Drawing.Size(1220, 592);
+            this.grpKetQuaTK.TabIndex = 1;
             this.grpKetQuaTK.TabStop = false;
             this.grpKetQuaTK.Text = "Bảng số liệu & Biểu đồ thống kê";
+            // 
+            // btnXemTruocBC
+            // 
+            this.btnXemTruocBC.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(99)))), ((int)(((byte)(176)))));
+            this.btnXemTruocBC.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnXemTruocBC.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnXemTruocBC.ForeColor = System.Drawing.Color.White;
+            this.btnXemTruocBC.Location = new System.Drawing.Point(974, 20);
+            this.btnXemTruocBC.Name = "btnXemTruocBC";
+            this.btnXemTruocBC.Size = new System.Drawing.Size(230, 36);
+            this.btnXemTruocBC.TabIndex = 5;
+            this.btnXemTruocBC.Text = "Xem phiếu thống kê";
+            this.btnXemTruocBC.UseVisualStyleBackColor = false;
+            this.btnXemTruocBC.Click += new System.EventHandler(this.btnXemTruocBC_Click);
             // 
             // chartThongKe
             // 
@@ -699,9 +690,9 @@
             legend1.Docking = System.Windows.Forms.DataVisualization.Charting.Docking.Bottom;
             legend1.Name = "MainLegend";
             this.chartThongKe.Legends.Add(legend1);
-            this.chartThongKe.Location = new System.Drawing.Point(728, 58);
+            this.chartThongKe.Location = new System.Drawing.Point(728, 66);
             this.chartThongKe.Name = "chartThongKe";
-            this.chartThongKe.Size = new System.Drawing.Size(476, 380);
+            this.chartThongKe.Size = new System.Drawing.Size(476, 512);
             this.chartThongKe.TabIndex = 3;
             // 
             // dgvThongKe
@@ -709,18 +700,18 @@
             this.dgvThongKe.AllowUserToAddRows = false;
             this.dgvThongKe.AllowUserToDeleteRows = false;
             this.dgvThongKe.AllowUserToResizeRows = false;
-            this.dgvThongKe.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvThongKe.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.AllCells;
             this.dgvThongKe.BackgroundColor = System.Drawing.Color.White;
             this.dgvThongKe.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
             this.dgvThongKe.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvThongKe.Location = new System.Drawing.Point(16, 58);
+            this.dgvThongKe.Location = new System.Drawing.Point(16, 66);
             this.dgvThongKe.MultiSelect = false;
             this.dgvThongKe.Name = "dgvThongKe";
             this.dgvThongKe.ReadOnly = true;
             this.dgvThongKe.RowHeadersVisible = false;
             this.dgvThongKe.RowTemplate.Height = 25;
             this.dgvThongKe.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvThongKe.Size = new System.Drawing.Size(700, 380);
+            this.dgvThongKe.Size = new System.Drawing.Size(700, 512);
             this.dgvThongKe.TabIndex = 2;
             this.dgvThongKe.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvThongKe_CellDoubleClick);
             // 
@@ -729,7 +720,7 @@
             this.lblGoiYClickDup.AutoSize = true;
             this.lblGoiYClickDup.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblGoiYClickDup.ForeColor = System.Drawing.Color.DimGray;
-            this.lblGoiYClickDup.Location = new System.Drawing.Point(610, 28);
+            this.lblGoiYClickDup.Location = new System.Drawing.Point(596, 30);
             this.lblGoiYClickDup.Name = "lblGoiYClickDup";
             this.lblGoiYClickDup.Size = new System.Drawing.Size(347, 17);
             this.lblGoiYClickDup.TabIndex = 4;
@@ -746,16 +737,16 @@
             "3. Danh sách trạng thái thanh toán sinh viên",
             "4. Thống kê giao dịch & doanh thu theo ngày",
             "5. Chi tiết lịch sử giao dịch & phương thức thanh toán"});
-            this.cbbCheDoXem.Location = new System.Drawing.Point(152, 24);
+            this.cbbCheDoXem.Location = new System.Drawing.Point(152, 26);
             this.cbbCheDoXem.Name = "cbbCheDoXem";
-            this.cbbCheDoXem.Size = new System.Drawing.Size(440, 24);
+            this.cbbCheDoXem.Size = new System.Drawing.Size(430, 24);
             this.cbbCheDoXem.TabIndex = 1;
             this.cbbCheDoXem.SelectedIndexChanged += new System.EventHandler(this.cbbCheDoXem_SelectedIndexChanged);
             // 
             // lblCheDoXem
             // 
             this.lblCheDoXem.AutoSize = true;
-            this.lblCheDoXem.Location = new System.Drawing.Point(16, 28);
+            this.lblCheDoXem.Location = new System.Drawing.Point(16, 30);
             this.lblCheDoXem.Name = "lblCheDoXem";
             this.lblCheDoXem.Size = new System.Drawing.Size(130, 17);
             this.lblCheDoXem.TabIndex = 0;
@@ -775,10 +766,10 @@
             this.grpTongQuanTK.Controls.Add(this.lblTitSVDaTT);
             this.grpTongQuanTK.Controls.Add(this.lblValTongSV);
             this.grpTongQuanTK.Controls.Add(this.lblTitTongSV);
-            this.grpTongQuanTK.Location = new System.Drawing.Point(14, 152);
+            this.grpTongQuanTK.Location = new System.Drawing.Point(14, 12);
             this.grpTongQuanTK.Name = "grpTongQuanTK";
             this.grpTongQuanTK.Size = new System.Drawing.Size(1220, 82);
-            this.grpTongQuanTK.TabIndex = 2;
+            this.grpTongQuanTK.TabIndex = 0;
             this.grpTongQuanTK.TabStop = false;
             this.grpTongQuanTK.Text = "Chỉ số tổng quan (không đếm trùng sinh viên giữa các học kỳ)";
             // 
@@ -902,240 +893,6 @@
             this.lblTitTongSV.TabIndex = 0;
             this.lblTitTongSV.Text = "Tổng số sinh viên";
             // 
-            // btnXemTruocBC
-            // 
-            this.btnXemTruocBC.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(99)))), ((int)(((byte)(176)))));
-            this.btnXemTruocBC.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnXemTruocBC.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnXemTruocBC.ForeColor = System.Drawing.Color.White;
-            this.btnXemTruocBC.Location = new System.Drawing.Point(964, 48);
-            this.btnXemTruocBC.Name = "btnXemTruocBC";
-            this.btnXemTruocBC.Size = new System.Drawing.Size(260, 56);
-            this.btnXemTruocBC.TabIndex = 1;
-            this.btnXemTruocBC.Text = "Xem phiếu thống kê";
-            this.btnXemTruocBC.UseVisualStyleBackColor = false;
-            this.btnXemTruocBC.Click += new System.EventHandler(this.btnXemTruocBC_Click);
-            // 
-            // grpBoLocTK
-            // 
-            this.grpBoLocTK.Controls.Add(this.btnLamMoiTK);
-            this.grpBoLocTK.Controls.Add(this.btnLocThongKe);
-            this.grpBoLocTK.Controls.Add(this.dtpDenNgay);
-            this.grpBoLocTK.Controls.Add(this.lblDenNgay);
-            this.grpBoLocTK.Controls.Add(this.dtpTuNgay);
-            this.grpBoLocTK.Controls.Add(this.chkLocTheoNgay);
-            this.grpBoLocTK.Controls.Add(this.cbbTKPhuongThuc);
-            this.grpBoLocTK.Controls.Add(this.lblTKPhuongThuc);
-            this.grpBoLocTK.Controls.Add(this.cbbTKTrangThai);
-            this.grpBoLocTK.Controls.Add(this.lblTKTrangThai);
-            this.grpBoLocTK.Controls.Add(this.cbbTKHocKy);
-            this.grpBoLocTK.Controls.Add(this.lblTKHocKy);
-            this.grpBoLocTK.Controls.Add(this.cbbTKNamHoc);
-            this.grpBoLocTK.Controls.Add(this.lblTKNamHoc);
-            this.grpBoLocTK.Controls.Add(this.cbbTKChuyenNganh);
-            this.grpBoLocTK.Controls.Add(this.lblTKChuyenNganh);
-            this.grpBoLocTK.Controls.Add(this.cbbTKNganh);
-            this.grpBoLocTK.Controls.Add(this.lblTKNganh);
-            this.grpBoLocTK.Controls.Add(this.cbbTKKhoa);
-            this.grpBoLocTK.Controls.Add(this.lblTKKhoa);
-            this.grpBoLocTK.Location = new System.Drawing.Point(14, 10);
-            this.grpBoLocTK.Name = "grpBoLocTK";
-            this.grpBoLocTK.Size = new System.Drawing.Size(928, 134);
-            this.grpBoLocTK.TabIndex = 0;
-            this.grpBoLocTK.TabStop = false;
-            this.grpBoLocTK.Text = "Bộ lọc thống kê";
-            // 
-            // btnLamMoiTK
-            // 
-            this.btnLamMoiTK.Location = new System.Drawing.Point(810, 91);
-            this.btnLamMoiTK.Name = "btnLamMoiTK";
-            this.btnLamMoiTK.Size = new System.Drawing.Size(104, 32);
-            this.btnLamMoiTK.TabIndex = 19;
-            this.btnLamMoiTK.Text = "Làm mới";
-            this.btnLamMoiTK.UseVisualStyleBackColor = true;
-            this.btnLamMoiTK.Click += new System.EventHandler(this.btnLamMoiTK_Click);
-            // 
-            // btnLocThongKe
-            // 
-            this.btnLocThongKe.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(240)))), ((int)(((byte)(252)))));
-            this.btnLocThongKe.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.5F, System.Drawing.FontStyle.Bold);
-            this.btnLocThongKe.Location = new System.Drawing.Point(696, 91);
-            this.btnLocThongKe.Name = "btnLocThongKe";
-            this.btnLocThongKe.Size = new System.Drawing.Size(104, 32);
-            this.btnLocThongKe.TabIndex = 18;
-            this.btnLocThongKe.Text = "Thống kê";
-            this.btnLocThongKe.UseVisualStyleBackColor = false;
-            this.btnLocThongKe.Click += new System.EventHandler(this.btnLocThongKe_Click);
-            // 
-            // dtpDenNgay
-            // 
-            this.dtpDenNgay.CustomFormat = "dd/MM/yyyy";
-            this.dtpDenNgay.Enabled = false;
-            this.dtpDenNgay.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtpDenNgay.Location = new System.Drawing.Point(554, 97);
-            this.dtpDenNgay.Name = "dtpDenNgay";
-            this.dtpDenNgay.Size = new System.Drawing.Size(118, 22);
-            this.dtpDenNgay.TabIndex = 17;
-            // 
-            // lblDenNgay
-            // 
-            this.lblDenNgay.AutoSize = true;
-            this.lblDenNgay.Location = new System.Drawing.Point(518, 100);
-            this.lblDenNgay.Name = "lblDenNgay";
-            this.lblDenNgay.Size = new System.Drawing.Size(31, 17);
-            this.lblDenNgay.TabIndex = 16;
-            this.lblDenNgay.Text = "đến";
-            // 
-            // dtpTuNgay
-            // 
-            this.dtpTuNgay.CustomFormat = "dd/MM/yyyy";
-            this.dtpTuNgay.Enabled = false;
-            this.dtpTuNgay.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtpTuNgay.Location = new System.Drawing.Point(394, 97);
-            this.dtpTuNgay.Name = "dtpTuNgay";
-            this.dtpTuNgay.Size = new System.Drawing.Size(118, 22);
-            this.dtpTuNgay.TabIndex = 15;
-            // 
-            // chkLocTheoNgay
-            // 
-            this.chkLocTheoNgay.AutoSize = true;
-            this.chkLocTheoNgay.Location = new System.Drawing.Point(394, 74);
-            this.chkLocTheoNgay.Name = "chkLocTheoNgay";
-            this.chkLocTheoNgay.Size = new System.Drawing.Size(172, 21);
-            this.chkLocTheoNgay.TabIndex = 14;
-            this.chkLocTheoNgay.Text = "Lọc theo ngày thanh toán";
-            this.chkLocTheoNgay.UseVisualStyleBackColor = true;
-            this.chkLocTheoNgay.CheckedChanged += new System.EventHandler(this.chkLocTheoNgay_CheckedChanged);
-            // 
-            // cbbTKPhuongThuc
-            // 
-            this.cbbTKPhuongThuc.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbbTKPhuongThuc.FormattingEnabled = true;
-            this.cbbTKPhuongThuc.Location = new System.Drawing.Point(204, 96);
-            this.cbbTKPhuongThuc.Name = "cbbTKPhuongThuc";
-            this.cbbTKPhuongThuc.Size = new System.Drawing.Size(180, 24);
-            this.cbbTKPhuongThuc.TabIndex = 13;
-            // 
-            // lblTKPhuongThuc
-            // 
-            this.lblTKPhuongThuc.AutoSize = true;
-            this.lblTKPhuongThuc.Location = new System.Drawing.Point(201, 76);
-            this.lblTKPhuongThuc.Name = "lblTKPhuongThuc";
-            this.lblTKPhuongThuc.Size = new System.Drawing.Size(111, 17);
-            this.lblTKPhuongThuc.TabIndex = 12;
-            this.lblTKPhuongThuc.Text = "Phương thức TT";
-            // 
-            // cbbTKTrangThai
-            // 
-            this.cbbTKTrangThai.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbbTKTrangThai.FormattingEnabled = true;
-            this.cbbTKTrangThai.Location = new System.Drawing.Point(14, 96);
-            this.cbbTKTrangThai.Name = "cbbTKTrangThai";
-            this.cbbTKTrangThai.Size = new System.Drawing.Size(180, 24);
-            this.cbbTKTrangThai.TabIndex = 11;
-            // 
-            // lblTKTrangThai
-            // 
-            this.lblTKTrangThai.AutoSize = true;
-            this.lblTKTrangThai.Location = new System.Drawing.Point(11, 76);
-            this.lblTKTrangThai.Name = "lblTKTrangThai";
-            this.lblTKTrangThai.Size = new System.Drawing.Size(96, 17);
-            this.lblTKTrangThai.TabIndex = 10;
-            this.lblTKTrangThai.Text = "Trạng thái TT";
-            // 
-            // cbbTKHocKy
-            // 
-            this.cbbTKHocKy.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbbTKHocKy.FormattingEnabled = true;
-            this.cbbTKHocKy.Location = new System.Drawing.Point(742, 42);
-            this.cbbTKHocKy.Name = "cbbTKHocKy";
-            this.cbbTKHocKy.Size = new System.Drawing.Size(172, 24);
-            this.cbbTKHocKy.TabIndex = 9;
-            // 
-            // lblTKHocKy
-            // 
-            this.lblTKHocKy.AutoSize = true;
-            this.lblTKHocKy.Location = new System.Drawing.Point(739, 23);
-            this.lblTKHocKy.Name = "lblTKHocKy";
-            this.lblTKHocKy.Size = new System.Drawing.Size(51, 17);
-            this.lblTKHocKy.TabIndex = 8;
-            this.lblTKHocKy.Text = "Học kỳ";
-            // 
-            // cbbTKNamHoc
-            // 
-            this.cbbTKNamHoc.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbbTKNamHoc.FormattingEnabled = true;
-            this.cbbTKNamHoc.Location = new System.Drawing.Point(604, 42);
-            this.cbbTKNamHoc.Name = "cbbTKNamHoc";
-            this.cbbTKNamHoc.Size = new System.Drawing.Size(128, 24);
-            this.cbbTKNamHoc.TabIndex = 7;
-            this.cbbTKNamHoc.SelectedIndexChanged += new System.EventHandler(this.cbbTKNamHoc_SelectedIndexChanged);
-            // 
-            // lblTKNamHoc
-            // 
-            this.lblTKNamHoc.AutoSize = true;
-            this.lblTKNamHoc.Location = new System.Drawing.Point(601, 23);
-            this.lblTKNamHoc.Name = "lblTKNamHoc";
-            this.lblTKNamHoc.Size = new System.Drawing.Size(64, 17);
-            this.lblTKNamHoc.TabIndex = 6;
-            this.lblTKNamHoc.Text = "Năm học";
-            // 
-            // cbbTKChuyenNganh
-            // 
-            this.cbbTKChuyenNganh.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbbTKChuyenNganh.FormattingEnabled = true;
-            this.cbbTKChuyenNganh.Location = new System.Drawing.Point(394, 42);
-            this.cbbTKChuyenNganh.Name = "cbbTKChuyenNganh";
-            this.cbbTKChuyenNganh.Size = new System.Drawing.Size(200, 24);
-            this.cbbTKChuyenNganh.TabIndex = 5;
-            // 
-            // lblTKChuyenNganh
-            // 
-            this.lblTKChuyenNganh.AutoSize = true;
-            this.lblTKChuyenNganh.Location = new System.Drawing.Point(391, 23);
-            this.lblTKChuyenNganh.Name = "lblTKChuyenNganh";
-            this.lblTKChuyenNganh.Size = new System.Drawing.Size(96, 17);
-            this.lblTKChuyenNganh.TabIndex = 4;
-            this.lblTKChuyenNganh.Text = "Chuyên ngành";
-            // 
-            // cbbTKNganh
-            // 
-            this.cbbTKNganh.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbbTKNganh.FormattingEnabled = true;
-            this.cbbTKNganh.Location = new System.Drawing.Point(204, 42);
-            this.cbbTKNganh.Name = "cbbTKNganh";
-            this.cbbTKNganh.Size = new System.Drawing.Size(180, 24);
-            this.cbbTKNganh.TabIndex = 3;
-            this.cbbTKNganh.SelectedIndexChanged += new System.EventHandler(this.cbbTKNganh_SelectedIndexChanged);
-            // 
-            // lblTKNganh
-            // 
-            this.lblTKNganh.AutoSize = true;
-            this.lblTKNganh.Location = new System.Drawing.Point(201, 23);
-            this.lblTKNganh.Name = "lblTKNganh";
-            this.lblTKNganh.Size = new System.Drawing.Size(50, 17);
-            this.lblTKNganh.TabIndex = 2;
-            this.lblTKNganh.Text = "Ngành";
-            // 
-            // cbbTKKhoa
-            // 
-            this.cbbTKKhoa.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbbTKKhoa.FormattingEnabled = true;
-            this.cbbTKKhoa.Location = new System.Drawing.Point(14, 42);
-            this.cbbTKKhoa.Name = "cbbTKKhoa";
-            this.cbbTKKhoa.Size = new System.Drawing.Size(180, 24);
-            this.cbbTKKhoa.TabIndex = 1;
-            this.cbbTKKhoa.SelectedIndexChanged += new System.EventHandler(this.cbbTKKhoa_SelectedIndexChanged);
-            // 
-            // lblTKKhoa
-            // 
-            this.lblTKKhoa.AutoSize = true;
-            this.lblTKKhoa.Location = new System.Drawing.Point(11, 23);
-            this.lblTKKhoa.Name = "lblTKKhoa";
-            this.lblTKKhoa.Size = new System.Drawing.Size(72, 17);
-            this.lblTKKhoa.TabIndex = 0;
-            this.lblTKKhoa.Text = "Khoa/Viện";
-            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
@@ -1165,8 +922,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgvThongKe)).EndInit();
             this.grpTongQuanTK.ResumeLayout(false);
             this.grpTongQuanTK.PerformLayout();
-            this.grpBoLocTK.ResumeLayout(false);
-            this.grpBoLocTK.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -1243,27 +998,6 @@
         private System.Windows.Forms.Label lblTitSVDaTT;
         private System.Windows.Forms.Label lblValTongSV;
         private System.Windows.Forms.Label lblTitTongSV;
-        private System.Windows.Forms.GroupBox grpBoLocTK;
         private System.Windows.Forms.Button btnXemTruocBC;
-        private System.Windows.Forms.Button btnLamMoiTK;
-        private System.Windows.Forms.Button btnLocThongKe;
-        private System.Windows.Forms.DateTimePicker dtpDenNgay;
-        private System.Windows.Forms.Label lblDenNgay;
-        private System.Windows.Forms.DateTimePicker dtpTuNgay;
-        private System.Windows.Forms.CheckBox chkLocTheoNgay;
-        private System.Windows.Forms.ComboBox cbbTKPhuongThuc;
-        private System.Windows.Forms.Label lblTKPhuongThuc;
-        private System.Windows.Forms.ComboBox cbbTKTrangThai;
-        private System.Windows.Forms.Label lblTKTrangThai;
-        private System.Windows.Forms.ComboBox cbbTKHocKy;
-        private System.Windows.Forms.Label lblTKHocKy;
-        private System.Windows.Forms.ComboBox cbbTKNamHoc;
-        private System.Windows.Forms.Label lblTKNamHoc;
-        private System.Windows.Forms.ComboBox cbbTKChuyenNganh;
-        private System.Windows.Forms.Label lblTKChuyenNganh;
-        private System.Windows.Forms.ComboBox cbbTKNganh;
-        private System.Windows.Forms.Label lblTKNganh;
-        private System.Windows.Forms.ComboBox cbbTKKhoa;
-        private System.Windows.Forms.Label lblTKKhoa;
     }
 }

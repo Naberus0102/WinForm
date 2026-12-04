@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
@@ -124,30 +125,35 @@ namespace QuanLyHocPhiSV.Reports
                     widths[i] = 16.0;
                 }
             }
+            bool coLogo = false;
+            using (Bitmap logoSmall = LogoTruongHelper.TaoBitmapLogoThuNho(240))
+            {
+                if (logoSmall != null)
+                {
+                    ws.SetTopLeftLogo(logoSmall, 0, 0, 60, 60, 6, 4);
+                    coLogo = true;
+                }
+            }
+
+            if (coLogo && widths.Length > 0 && widths[0] < 9.5)
+            {
+                widths[0] = 9.5;
+            }
             ws.SetColumnWidths(widths);
 
-            // Tiêu đề đơn vị & Báo cáo
-            ws.AddMergedStringRow(22, 1, colCount, XlsxStyle.TenDonVi, ThongKePrinter.TenDonVi);
-            ws.AddMergedStringRow(18, 1, colCount, XlsxStyle.FooterItalic,
-                ThongKePrinter.DiaChiDonVi + "  |  ĐT: 02253735931");
+            // Tiêu đề đơn vị & Báo cáo (nếu có logo ở cột A thì dịch thông tin đơn vị sang cột B..cuối)
+            int startColHeader = coLogo ? 2 : 1;
+            ws.AddMergedStringRow(22, startColHeader, colCount, XlsxStyle.TenDonVi, ThongKePrinter.TenDonVi);
+            ws.AddMergedStringRow(18, startColHeader, colCount, XlsxStyle.FooterItalic, ThongKePrinter.DiaChiDonVi);
+            ws.AddMergedStringRow(18, startColHeader, colCount, XlsxStyle.FooterItalic, ThongKePrinter.LienHeDonVi);
             ws.AddBlankRow(8);
             ws.AddMergedStringRow(28, 1, colCount, XlsxStyle.TieuDe, baoCao.TenBaoCao);
             ws.AddMergedStringRow(20, 1, colCount, XlsxStyle.SubTitle,
-                string.Format("Thời gian lập báo cáo: {0:dd/MM/yyyy HH:mm}  |  Khoảng thời gian thống kê: {1}",
-                    baoCao.ThoiGianLap,
-                    baoCao.MoTaBoLoc.KhoangThoiGian));
+                string.Format("Thời gian lập báo cáo: {0:dd/MM/yyyy HH:mm}", baoCao.ThoiGianLap));
             ws.AddBlankRow(8);
 
-            // Khu vực I: Phạm vi & điều kiện lọc
-            ws.AddMergedStringRow(22, 1, colCount, XlsxStyle.SectionHeader, "I. PHẠM VI & ĐIỀU KIỆN LỌC THỐNG KÊ");
-            ThemDongMetaHaiCap(ws, colCount, "Khoa / Viện:", baoCao.MoTaBoLoc.TenKhoa, "Năm học:", baoCao.MoTaBoLoc.NamHoc);
-            ThemDongMetaHaiCap(ws, colCount, "Ngành:", baoCao.MoTaBoLoc.TenNganh, "Học kỳ:", baoCao.MoTaBoLoc.TenHocKy);
-            ThemDongMetaHaiCap(ws, colCount, "Chuyên ngành:", baoCao.MoTaBoLoc.TenChuyenNganh, "Trạng thái thanh toán:", baoCao.MoTaBoLoc.TrangThai);
-            ThemDongMetaHaiCap(ws, colCount, "Phương thức TT:", baoCao.MoTaBoLoc.PhuongThuc, "Khoảng thời gian:", baoCao.MoTaBoLoc.KhoangThoiGian);
-            ws.AddBlankRow(8);
-
-            // Khu vực II: Chỉ số tổng quan KPI
-            ws.AddMergedStringRow(22, 1, colCount, XlsxStyle.SectionHeader, "II. CHỈ SỐ TỔNG QUAN (KHÔNG ĐẾM TRÙNG SINH VIÊN GIỮA CÁC HỌC KỲ)");
+            // Khu vực I: Chỉ số tổng quan KPI
+            ws.AddMergedStringRow(22, 1, colCount, XlsxStyle.SectionHeader, "I. CHỈ SỐ TỔNG QUAN (KHÔNG ĐẾM TRÙNG SINH VIÊN GIỮA CÁC HỌC KỲ)");
             ThemDongMetaSoHaiCap(ws, colCount,
                 "Tổng số sinh viên:", baoCao.TongQuan.TongSinhVien, XlsxStyle.KpiNumber,
                 "Số hóa đơn đã thanh toán:", baoCao.TongQuan.SoHoaDonDaThanhToan, XlsxStyle.KpiNumber);
@@ -162,8 +168,8 @@ namespace QuanLyHocPhiSV.Reports
                 "Tổng số tiền đã thu (VNĐ):", baoCao.TongQuan.TongTienDaThu, XlsxStyle.KpiMoney);
             ws.AddBlankRow(10);
 
-            // Khu vực III: Bảng số liệu thống kê chi tiết
-            ws.AddMergedStringRow(22, 1, colCount, XlsxStyle.SectionHeader, "III. BẢNG SỐ LIỆU THỐNG KÊ CHI TIẾT");
+            // Khu vực II: Bảng số liệu thống kê chi tiết
+            ws.AddMergedStringRow(22, 1, colCount, XlsxStyle.SectionHeader, "II. BẢNG SỐ LIỆU THỐNG KÊ CHI TIẾT");
 
             XlsxRowData headerRow = ws.AddRow(28);
             for (int i = 0; i < baoCao.DanhSachCot.Count; i++)
@@ -173,7 +179,7 @@ namespace QuanLyHocPhiSV.Reports
 
             if (baoCao.DanhSachHang.Count == 0)
             {
-                ws.AddMergedStringRow(24, 1, colCount, XlsxStyle.SubTitle, "Không có dữ liệu phù hợp với bộ lọc đã chọn.");
+                ws.AddMergedStringRow(24, 1, colCount, XlsxStyle.SubTitle, "Chưa có dữ liệu thống kê.");
             }
             else
             {
@@ -311,18 +317,6 @@ namespace QuanLyHocPhiSV.Reports
             rLblStart = leftSplit + 1;
             rLblEnd = leftSplit + (rightSpan >= 4 ? 2 : 1);
             rValStart = rLblEnd + 1;
-        }
-
-        private static void ThemDongMetaHaiCap(XlsxWorksheetBuilder ws, int colCount, string l1, string v1, string l2, string v2)
-        {
-            int lLblEnd, lValStart, lValEnd, rLblStart, rLblEnd, rValStart;
-            TinhKhoangCotMeta(colCount, out lLblEnd, out lValStart, out lValEnd, out rLblStart, out rLblEnd, out rValStart);
-
-            XlsxRowData row = ws.AddRow(22);
-            ws.AddMergedStringCells(row, 1, lLblEnd, XlsxStyle.MetaLabel, l1);
-            ws.AddMergedStringCells(row, lValStart, lValEnd, XlsxStyle.MetaValue, v1 ?? "");
-            ws.AddMergedStringCells(row, rLblStart, rLblEnd, XlsxStyle.MetaLabel, l2);
-            ws.AddMergedStringCells(row, rValStart, colCount, XlsxStyle.MetaValue, v2 ?? "");
         }
 
         private static void ThemDongMetaSoHaiCap(

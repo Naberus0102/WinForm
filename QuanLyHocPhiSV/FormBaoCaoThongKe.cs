@@ -24,6 +24,16 @@ namespace QuanLyHocPhiSV
             _boLoc = boLoc ?? new BoLocThongKe();
             _moTaBoLoc = moTaBoLoc;
             _cheDoXem = cheDoXem;
+            NapLogoTruong();
+        }
+
+        private void NapLogoTruong()
+        {
+            Bitmap logo = LogoTruongHelper.TaoBitmapLogoThuNho(180);
+            if (logo != null)
+            {
+                picLogoTruong.Image = logo;
+            }
         }
 
         public FormBaoCaoThongKe(BoLocThongKe boLoc, MoTaBoLocBaoCao moTaBoLoc, int cheDoXem, Image anhBieuDoNguon)
@@ -39,6 +49,13 @@ namespace QuanLyHocPhiSV
 
         private void FormBaoCaoThongKe_FormClosed(object sender, FormClosedEventArgs e)
         {
+            if (picLogoTruong.Image != null)
+            {
+                Image img = picLogoTruong.Image;
+                picLogoTruong.Image = null;
+                img.Dispose();
+            }
+
             if (_baoCao != null)
             {
                 _baoCao.Dispose();
@@ -71,17 +88,8 @@ namespace QuanLyHocPhiSV
                     _baoCao.ThoiGianLap.Year);
                 lblTenBaoCao.Text = _baoCao.TenBaoCao;
                 lblThoiGianLap.Text = string.Format(
-                    "Thời gian lập báo cáo: {0:dd/MM/yyyy HH:mm}   |   Khoảng thời gian thống kê: {1}",
-                    _baoCao.ThoiGianLap,
-                    _baoCao.MoTaBoLoc.KhoangThoiGian);
-
-                // Điều kiện lọc
-                lblLocKhoa.Text = "Khoa/Viện: " + _baoCao.MoTaBoLoc.TenKhoa;
-                lblLocNganh.Text = "Ngành: " + _baoCao.MoTaBoLoc.TenNganh;
-                lblLocChuyenNganh.Text = "Chuyên ngành: " + _baoCao.MoTaBoLoc.TenChuyenNganh;
-                lblLocNamHocKy.Text = string.Format("Năm học / Học kỳ: {0} - {1}", _baoCao.MoTaBoLoc.NamHoc, _baoCao.MoTaBoLoc.TenHocKy);
-                lblLocTrangThai.Text = "Trạng thái TT: " + _baoCao.MoTaBoLoc.TrangThai;
-                lblLocPhuongThuc.Text = "Phương thức TT: " + _baoCao.MoTaBoLoc.PhuongThuc;
+                    "Thời gian lập báo cáo: {0:dd/MM/yyyy HH:mm}",
+                    _baoCao.ThoiGianLap);
 
                 // 6 chỉ số tổng quan KPI
                 ChiSoTongQuanThongKe kpi = _baoCao.TongQuan;

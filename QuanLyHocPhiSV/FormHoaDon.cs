@@ -27,6 +27,25 @@ namespace QuanLyHocPhiSV
             _tenHocKy = string.IsNullOrWhiteSpace(tenHocKy) ? "Học kỳ " + _soHocKy : tenHocKy.Trim();
 
             CauHinhBangChiTiet();
+            NapLogoTruong();
+        }
+
+        private void NapLogoTruong()
+        {
+            Bitmap logo = LogoTruongHelper.TaoBitmapLogoThuNho(180);
+            if (logo != null)
+            {
+                picLogoTruong.Image = logo;
+                FormClosed += (s, e) =>
+                {
+                    if (picLogoTruong.Image != null)
+                    {
+                        Image img = picLogoTruong.Image;
+                        picLogoTruong.Image = null;
+                        img.Dispose();
+                    }
+                };
+            }
         }
 
         private void CauHinhBangChiTiet()
@@ -35,7 +54,7 @@ namespace QuanLyHocPhiSV
             dgvChiTiet.MultiSelect = false;
             dgvChiTiet.AllowUserToDeleteRows = false;
             dgvChiTiet.AllowUserToResizeRows = false;
-            dgvChiTiet.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvChiTiet.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
             dgvChiTiet.EnableHeadersVisualStyles = false;
             dgvChiTiet.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(232, 240, 250);
             dgvChiTiet.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(20, 35, 65);

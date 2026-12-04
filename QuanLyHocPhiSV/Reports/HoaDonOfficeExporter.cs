@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using QuanLyHocPhiSV.DataAccess;
@@ -179,7 +180,17 @@ namespace QuanLyHocPhiSV.Reports
         private static XlsxWorksheetBuilder TaoSheetHoaDon(ThongTinHocPhiHocKy duLieu, DateTime thoiGianXuat)
         {
             XlsxWorksheetBuilder ws = new XlsxWorksheetBuilder("HoaDonHocPhi", false);
-            ws.SetColumnWidths(8, 34, 16, 20, 22);
+            ws.SetColumnWidths(9.5, 34, 16, 20, 22);
+
+            bool coLogo = false;
+            using (Bitmap logoSmall = LogoTruongHelper.TaoBitmapLogoThuNho(240))
+            {
+                if (logoSmall != null)
+                {
+                    ws.SetTopLeftLogo(logoSmall, 0, 0, 62, 62, 6, 4);
+                    coLogo = true;
+                }
+            }
 
             string ngayLapText = duLieu.NgayLapHoaDon.HasValue
                 ? duLieu.NgayLapHoaDon.Value.ToString("dd/MM/yyyy")
@@ -189,10 +200,11 @@ namespace QuanLyHocPhiSV.Reports
                 : duLieu.TenHocKy;
             string namHoc = string.IsNullOrWhiteSpace(duLieu.NamHoc) ? "---" : duLieu.NamHoc;
 
-            // Tiêu đề đơn vị
-            ws.AddMergedStringRow(22, 1, 5, XlsxStyle.TenDonVi, HoaDonPrinter.TenDonVi);
-            ws.AddMergedStringRow(18, 1, 5, XlsxStyle.FooterItalic, HoaDonPrinter.DiaChiDonVi);
-            ws.AddMergedStringRow(18, 1, 5, XlsxStyle.FooterItalic, HoaDonPrinter.DienThoaiDonVi + "  |  " + HoaDonPrinter.WebsiteDonVi);
+            // Tiêu đề đơn vị (nếu có logo ở cột A thì dịch tiêu đề sang cột B..E)
+            int startColHeader = coLogo ? 2 : 1;
+            ws.AddMergedStringRow(22, startColHeader, 5, XlsxStyle.TenDonVi, HoaDonPrinter.TenDonVi);
+            ws.AddMergedStringRow(18, startColHeader, 5, XlsxStyle.FooterItalic, HoaDonPrinter.DiaChiDonVi);
+            ws.AddMergedStringRow(18, startColHeader, 5, XlsxStyle.FooterItalic, HoaDonPrinter.DienThoaiDonVi + "  |  " + HoaDonPrinter.WebsiteDonVi);
             ws.AddBlankRow(8);
 
             // Tiêu đề hóa đơn
@@ -364,16 +376,45 @@ namespace QuanLyHocPhiSV.Reports
             OoxmlDocxBuilder doc = new OoxmlDocxBuilder(false, 760);
             int totalW = doc.ContentWidthTwips; // 11906 - 1520 = 10386 twips
 
-            // 1. Đầu trang: Đơn vị bên trái + Hộp mã hóa đơn bên phải
+            // Ảnh nền mờ (watermark) căn giữa đằng sau nội dung hóa đơn Word
+            using (Bitmap watermarkBmp = LogoTruongHelper.TaoBitmapWatermark(700, 0.10f))
+            {
+                if (watermarkBmp != null)
+                {
+                    doc.SetBackgroundWatermark(watermarkBmp, 4.1, 4.1);
+                }
+            }
+
+            // 1. Đầu trang: Logo góc trái + Đơn vị + Hộp mã hóa đơn bên phải
+            DocxInlineImage logoImg = null;
+            using (Bitmap logoSmall = LogoTruongHelper.TaoBitmapLogoThuNho(240))
+            {
+                if (logoSmall != null)
+                {
+                    logoImg = doc.RegisterPngImage(logoSmall, 0.72, 0.72, "LogoTruong");
+                }
+            }
+
             int metaW = 3100;
-            int leftW = totalW - metaW;
-            DocxTable headerTbl = doc.AddTable(new[] { leftW, metaW }, false);
+            int logoW = logoImg != null ? 1180 : 0;
+            int leftW = totalW - logoW - metaW;
+            DocxTable headerTbl = logoImg != null
+                ? doc.AddTable(new[] { logoW, leftW, metaW }, false)
+                : doc.AddTable(new[] { leftW, metaW }, false);
             headerTbl.CellPaddingTopBottom = 40;
-            headerTbl.CellPaddingLeftRight = 80;
+            headerTbl.CellPaddingLeftRight = 60;
 
             DocxRow hRow = new DocxRow();
-            DocxCell cLeft = new DocxCell(leftW, null, "top");
-            cLeft.AddParagraph("left", 0, 30).AddRun(HoaDonPrinter.TenDonVi, 11.5, true, false, "142341");
+            if (logoImg != null)
+            {
+                DocxCell cLogo = new DocxCell(logoW, null, "center");
+                DocxParagraph pLogo = cLogo.AddParagraph("center", 0, 0);
+                pLogo.Image = logoImg;
+                hRow.Cells.Add(cLogo);
+            }
+
+            DocxCell cLeft = new DocxCell(leftW, null, "center");
+            cLeft.AddParagraph("left", 0, 30).AddRun(HoaDonPrinter.TenDonVi, 11, true, false, "142341");
             cLeft.AddParagraph("left", 0, 20).AddRun(HoaDonPrinter.DiaChiDonVi, 9.5);
             cLeft.AddParagraph("left", 0, 20).AddRun(HoaDonPrinter.DienThoaiDonVi, 9.5);
             cLeft.AddParagraph("left", 0, 0).AddRun(HoaDonPrinter.WebsiteDonVi, 9.5);

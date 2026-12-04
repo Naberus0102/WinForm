@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
@@ -63,6 +65,18 @@ namespace QuanLyHocPhiSV.Reports
         }
     }
 
+    public class XlsxImageData
+    {
+        public byte[] PngBytes { get; set; }
+        public int FromCol { get; set; } // 0-based
+        public int FromRow { get; set; } // 0-based
+        public long ColOffsetEmu { get; set; }
+        public long RowOffsetEmu { get; set; }
+        public long WidthEmu { get; set; }
+        public long HeightEmu { get; set; }
+        public string Name { get; set; }
+    }
+
     public class XlsxWorksheetBuilder
     {
         public string Name { get; private set; }
@@ -70,6 +84,7 @@ namespace QuanLyHocPhiSV.Reports
         public List<double> ColumnWidths { get; private set; }
         public List<XlsxRowData> Rows { get; private set; }
         public List<string> MergeRefs { get; private set; }
+        public XlsxImageData TopLeftLogo { get; private set; }
 
         private int _nextRowIndex = 1;
 
@@ -89,6 +104,35 @@ namespace QuanLyHocPhiSV.Reports
             {
                 ColumnWidths.Add(Math.Max(5.0, w));
             }
+        }
+
+        public void SetTopLeftLogo(Image image, int fromCol, int fromRow, double widthPx, double heightPx, double offsetXPx = 4, double offsetYPx = 2)
+        {
+            if (image == null || image.Width <= 0 || image.Height <= 0)
+            {
+                TopLeftLogo = null;
+                return;
+            }
+
+            byte[] pngBytes;
+            using (MemoryStream ms = new MemoryStream())
+            {
+                image.Save(ms, ImageFormat.Png);
+                pngBytes = ms.ToArray();
+            }
+
+            const double emuPerPx = 9525.0; // 914400 / 96 DPI
+            TopLeftLogo = new XlsxImageData
+            {
+                PngBytes = pngBytes,
+                FromCol = Math.Max(0, fromCol),
+                FromRow = Math.Max(0, fromRow),
+                ColOffsetEmu = (long)Math.Round(Math.Max(0, offsetXPx) * emuPerPx),
+                RowOffsetEmu = (long)Math.Round(Math.Max(0, offsetYPx) * emuPerPx),
+                WidthEmu = (long)Math.Round(Math.Max(16, widthPx) * emuPerPx),
+                HeightEmu = (long)Math.Round(Math.Max(16, heightPx) * emuPerPx),
+                Name = "LogoTruong"
+            };
         }
 
         public XlsxRowData AddRow(double height)
@@ -227,6 +271,8 @@ namespace QuanLyHocPhiSV.Reports
         private const string RelDocNs = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
         private const string PkgRelNs = "http://schemas.openxmlformats.org/package/2006/relationships";
         private const string ContentTypesNs = "http://schemas.openxmlformats.org/package/2006/content-types";
+        private const string XdrNs = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
+        private const string ANs = "http://schemas.openxmlformats.org/drawingml/2006/main";
 
         public static void SaveWorkbook(string filePath, IList<XlsxWorksheetBuilder> sheets)
         {
@@ -249,7 +295,7 @@ namespace QuanLyHocPhiSV.Reports
             using (FileStream fs = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None))
             using (ZipArchive zip = new ZipArchive(fs, ZipArchiveMode.Create, false))
             {
-                WriteXmlEntry(zip, "[Content_Types].xml", w => WriteContentTypes(w, sheets.Count));
+                WriteXmlEntry(zip, "[Content_Types].xml", w => WriteContentTypes(w, sheets));
                 WriteXmlEntry(zip, "_rels/.rels", WriteRootRels);
                 WriteXmlEntry(zip, "xl/workbook.xml", w => WriteWorkbookXml(w, sheets));
                 WriteXmlEntry(zip, "xl/_rels/workbook.xml.rels", w => WriteWorkbookRels(w, sheets.Count));
@@ -257,9 +303,28 @@ namespace QuanLyHocPhiSV.Reports
 
                 for (int i = 0; i < sheets.Count; i++)
                 {
+                    int sheetNum = i + 1;
                     XlsxWorksheetBuilder sheet = sheets[i];
-                    WriteXmlEntry(zip, string.Format(CultureInfo.InvariantCulture, "xl/worksheets/sheet{0}.xml", i + 1),
+                    WriteXmlEntry(zip, string.Format(CultureInfo.InvariantCulture, "xl/worksheets/sheet{0}.xml", sheetNum),
                         w => WriteWorksheetXml(w, sheet));
+
+                    if (sheet.TopLeftLogo != null)
+                    {
+                        WriteXmlEntry(zip, string.Format(CultureInfo.InvariantCulture, "xl/worksheets/_rels/sheet{0}.xml.rels", sheetNum),
+                            w => WriteWorksheetDrawingRels(w, sheetNum));
+                        WriteXmlEntry(zip, string.Format(CultureInfo.InvariantCulture, "xl/drawings/drawing{0}.xml", sheetNum),
+                            w => WriteDrawingXml(w, sheet.TopLeftLogo));
+                        WriteXmlEntry(zip, string.Format(CultureInfo.InvariantCulture, "xl/drawings/_rels/drawing{0}.xml.rels", sheetNum),
+                            w => WriteDrawingImageRels(w, sheetNum));
+
+                        ZipArchiveEntry imgEntry = zip.CreateEntry(
+                            string.Format(CultureInfo.InvariantCulture, "xl/media/image{0}.png", sheetNum),
+                            CompressionLevel.NoCompression);
+                        using (Stream s = imgEntry.Open())
+                        {
+                            s.Write(sheet.TopLeftLogo.PngBytes, 0, sheet.TopLeftLogo.PngBytes.Length);
+                        }
+                    }
                 }
             }
         }
@@ -295,22 +360,45 @@ namespace QuanLyHocPhiSV.Reports
             }
         }
 
-        private static void WriteContentTypes(XmlWriter w, int sheetCount)
+        private static void WriteContentTypes(XmlWriter w, IList<XlsxWorksheetBuilder> sheets)
         {
             w.WriteStartElement("Types", ContentTypesNs);
 
             WriteDefaultType(w, "rels", "application/vnd.openxmlformats-package.relationships+xml");
             WriteDefaultType(w, "xml", "application/xml");
 
+            bool hasAnyImage = false;
+            for (int i = 0; i < sheets.Count; i++)
+            {
+                if (sheets[i].TopLeftLogo != null)
+                {
+                    hasAnyImage = true;
+                    break;
+                }
+            }
+            if (hasAnyImage)
+            {
+                WriteDefaultType(w, "png", "image/png");
+            }
+
             WriteOverrideType(w, "/xl/workbook.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml");
             WriteOverrideType(w, "/xl/styles.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml");
 
-            for (int i = 1; i <= sheetCount; i++)
+            for (int i = 0; i < sheets.Count; i++)
             {
+                int sheetNum = i + 1;
                 WriteOverrideType(
                     w,
-                    string.Format(CultureInfo.InvariantCulture, "/xl/worksheets/sheet{0}.xml", i),
+                    string.Format(CultureInfo.InvariantCulture, "/xl/worksheets/sheet{0}.xml", sheetNum),
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml");
+
+                if (sheets[i].TopLeftLogo != null)
+                {
+                    WriteOverrideType(
+                        w,
+                        string.Format(CultureInfo.InvariantCulture, "/xl/drawings/drawing{0}.xml", sheetNum),
+                        "application/vnd.openxmlformats-officedocument.drawing+xml");
+                }
             }
 
             w.WriteEndElement();
@@ -630,6 +718,10 @@ namespace QuanLyHocPhiSV.Reports
         private static void WriteWorksheetXml(XmlWriter w, XlsxWorksheetBuilder sheet)
         {
             w.WriteStartElement("worksheet", MainNs);
+            if (sheet.TopLeftLogo != null)
+            {
+                w.WriteAttributeString("xmlns", "r", null, RelDocNs);
+            }
 
             // Fit-to-width page setup property
             w.WriteStartElement("sheetPr", MainNs);
@@ -736,7 +828,110 @@ namespace QuanLyHocPhiSV.Reports
             w.WriteAttributeString("fitToHeight", "0");
             w.WriteEndElement();
 
+            if (sheet.TopLeftLogo != null)
+            {
+                w.WriteStartElement("drawing", MainNs);
+                w.WriteAttributeString("id", RelDocNs, "rId1");
+                w.WriteEndElement();
+            }
+
             w.WriteEndElement(); // worksheet
+        }
+
+        private static void WriteWorksheetDrawingRels(XmlWriter w, int sheetNum)
+        {
+            w.WriteStartElement("Relationships", PkgRelNs);
+            w.WriteStartElement("Relationship", PkgRelNs);
+            w.WriteAttributeString("Id", "rId1");
+            w.WriteAttributeString("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing");
+            w.WriteAttributeString("Target", string.Format(CultureInfo.InvariantCulture, "../drawings/drawing{0}.xml", sheetNum));
+            w.WriteEndElement();
+            w.WriteEndElement();
+        }
+
+        private static void WriteDrawingImageRels(XmlWriter w, int sheetNum)
+        {
+            w.WriteStartElement("Relationships", PkgRelNs);
+            w.WriteStartElement("Relationship", PkgRelNs);
+            w.WriteAttributeString("Id", "rId1");
+            w.WriteAttributeString("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image");
+            w.WriteAttributeString("Target", string.Format(CultureInfo.InvariantCulture, "../media/image{0}.png", sheetNum));
+            w.WriteEndElement();
+            w.WriteEndElement();
+        }
+
+        private static void WriteDrawingXml(XmlWriter w, XlsxImageData img)
+        {
+            string cx = img.WidthEmu.ToString(CultureInfo.InvariantCulture);
+            string cy = img.HeightEmu.ToString(CultureInfo.InvariantCulture);
+
+            w.WriteStartElement("xdr", "wsDr", XdrNs);
+            w.WriteAttributeString("xmlns", "a", null, ANs);
+            w.WriteAttributeString("xmlns", "r", null, RelDocNs);
+
+            w.WriteStartElement("xdr", "oneCellAnchor", XdrNs);
+
+            w.WriteStartElement("xdr", "from", XdrNs);
+            w.WriteElementString("col", XdrNs, img.FromCol.ToString(CultureInfo.InvariantCulture));
+            w.WriteElementString("colOff", XdrNs, img.ColOffsetEmu.ToString(CultureInfo.InvariantCulture));
+            w.WriteElementString("row", XdrNs, img.FromRow.ToString(CultureInfo.InvariantCulture));
+            w.WriteElementString("rowOff", XdrNs, img.RowOffsetEmu.ToString(CultureInfo.InvariantCulture));
+            w.WriteEndElement(); // from
+
+            w.WriteStartElement("xdr", "ext", XdrNs);
+            w.WriteAttributeString("cx", cx);
+            w.WriteAttributeString("cy", cy);
+            w.WriteEndElement();
+
+            w.WriteStartElement("xdr", "pic", XdrNs);
+
+            w.WriteStartElement("xdr", "nvPicPr", XdrNs);
+            w.WriteStartElement("xdr", "cNvPr", XdrNs);
+            w.WriteAttributeString("id", "2");
+            w.WriteAttributeString("name", string.IsNullOrWhiteSpace(img.Name) ? "LogoTruong" : img.Name);
+            w.WriteEndElement();
+            w.WriteStartElement("xdr", "cNvPicPr", XdrNs);
+            w.WriteStartElement("a", "picLocks", ANs);
+            w.WriteAttributeString("noChangeAspect", "1");
+            w.WriteEndElement();
+            w.WriteEndElement();
+            w.WriteEndElement(); // nvPicPr
+
+            w.WriteStartElement("xdr", "blipFill", XdrNs);
+            w.WriteStartElement("a", "blip", ANs);
+            w.WriteAttributeString("r", "embed", RelDocNs, "rId1");
+            w.WriteEndElement();
+            w.WriteStartElement("a", "stretch", ANs);
+            w.WriteStartElement("a", "fillRect", ANs);
+            w.WriteEndElement();
+            w.WriteEndElement();
+            w.WriteEndElement(); // blipFill
+
+            w.WriteStartElement("xdr", "spPr", XdrNs);
+            w.WriteStartElement("a", "xfrm", ANs);
+            w.WriteStartElement("a", "off", ANs);
+            w.WriteAttributeString("x", "0");
+            w.WriteAttributeString("y", "0");
+            w.WriteEndElement();
+            w.WriteStartElement("a", "ext", ANs);
+            w.WriteAttributeString("cx", cx);
+            w.WriteAttributeString("cy", cy);
+            w.WriteEndElement();
+            w.WriteEndElement(); // xfrm
+            w.WriteStartElement("a", "prstGeom", ANs);
+            w.WriteAttributeString("prst", "rect");
+            w.WriteStartElement("a", "avLst", ANs);
+            w.WriteEndElement();
+            w.WriteEndElement();
+            w.WriteEndElement(); // spPr
+
+            w.WriteEndElement(); // pic
+
+            w.WriteStartElement("xdr", "clientData", XdrNs);
+            w.WriteEndElement();
+
+            w.WriteEndElement(); // oneCellAnchor
+            w.WriteEndElement(); // wsDr
         }
 
         private static string SanitizeXmlText(string input)
