@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 15
+VisualStudioVersion = 15.0.37611.6
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuanLyHocPhiSV", "QuanLyHocPhiSV\QuanLyHocPhiSV.csproj", "{DCC5A5BA-E014-4609-9A4D-26AF0C44F017}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DCC5A5BA-E014-4609-9A4D-26AF0C44F017}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DCC5A5BA-E014-4609-9A4D-26AF0C44F017}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DCC5A5BA-E014-4609-9A4D-26AF0C44F017}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DCC5A5BA-E014-4609-9A4D-26AF0C44F017}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A23C1144-ADA0-4C02-B8EA-DB8BEDCBC67A}
+	EndGlobalSection
+EndGlobal

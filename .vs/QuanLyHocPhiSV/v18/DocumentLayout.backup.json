@@ -1,0 +1,52 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Naberus\\Documents\\Antigravity\\QuanLyHocPhiSV\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{DCC5A5BA-E014-4609-9A4D-26AF0C44F017}|QuanLyHocPhiSV\\QuanLyHocPhiSV.csproj|c:\\users\\naberus\\documents\\antigravity\\quanlyhocphisv\\quanlyhocphisv\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DCC5A5BA-E014-4609-9A4D-26AF0C44F017}|QuanLyHocPhiSV\\QuanLyHocPhiSV.csproj|solutionrelative:quanlyhocphisv\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DCC5A5BA-E014-4609-9A4D-26AF0C44F017}|QuanLyHocPhiSV\\QuanLyHocPhiSV.csproj|C:\\Users\\Naberus\\Documents\\Antigravity\\QuanLyHocPhiSV\\quanlyhocphisv\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{DCC5A5BA-E014-4609-9A4D-26AF0C44F017}|QuanLyHocPhiSV\\QuanLyHocPhiSV.csproj|solutionrelative:quanlyhocphisv\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Form1.cs",
+              "DocumentMoniker": "C:\\Users\\Naberus\\Documents\\Antigravity\\QuanLyHocPhiSV\\QuanLyHocPhiSV\\Form1.cs",
+              "RelativeDocumentMoniker": "QuanLyHocPhiSV\\Form1.cs",
+              "ToolTip": "C:\\Users\\Naberus\\Documents\\Antigravity\\QuanLyHocPhiSV\\QuanLyHocPhiSV\\Form1.cs",
+              "RelativeToolTip": "QuanLyHocPhiSV\\Form1.cs",
+              "ViewState": "AgIAACwAAAAAAAAAAAAswLUBAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T03:57:04.576Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Form1.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\Naberus\\Documents\\Antigravity\\QuanLyHocPhiSV\\QuanLyHocPhiSV\\Form1.cs",
+              "RelativeDocumentMoniker": "QuanLyHocPhiSV\\Form1.cs",
+              "ToolTip": "C:\\Users\\Naberus\\Documents\\Antigravity\\QuanLyHocPhiSV\\QuanLyHocPhiSV\\Form1.cs [Design]",
+              "RelativeToolTip": "QuanLyHocPhiSV\\Form1.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-04T03:56:58.537Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

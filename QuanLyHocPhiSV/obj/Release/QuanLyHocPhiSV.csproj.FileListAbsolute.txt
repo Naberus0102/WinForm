@@ -1,0 +1,16 @@
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\bin\Release\QuanLyHocPhiSV.exe.config
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\bin\Release\QuanLyHocPhiSV.exe
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\bin\Release\QuanLyHocPhiSV.pdb
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\obj\Release\QuanLyHocPhiSV.csproj.AssemblyReference.cache
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\obj\Release\QuanLyHocPhiSV.Form1.resources
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\obj\Release\QuanLyHocPhiSV.Form2.resources
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\obj\Release\QuanLyHocPhiSV.Form3.resources
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\obj\Release\QuanLyHocPhiSV.Form4.resources
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\obj\Release\QuanLyHocPhiSV.Form5.resources
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\obj\Release\QuanLyHocPhiSV.FormHoaDon.resources
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\obj\Release\QuanLyHocPhiSV.FormBaoCaoThongKe.resources
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\obj\Release\QuanLyHocPhiSV.Properties.Resources.resources
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\obj\Release\QuanLyHocPhiSV.csproj.GenerateResource.cache
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\obj\Release\QuanLyHocPhiSV.csproj.CoreCompileInputs.cache
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\obj\Release\QuanLyHocPhiSV.exe
+C:\Users\Naberus\Documents\Antigravity\QuanLyHocPhiSV\QuanLyHocPhiSV\obj\Release\QuanLyHocPhiSV.pdb
